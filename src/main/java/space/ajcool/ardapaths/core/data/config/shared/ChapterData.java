@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Represents a chapter within a path, including metadata like name, date, and an optional warp destination.
+ * Represents a chapter within a path, including its display metadata and optional warp destination.
  * This is a configuration object that is serialized to JSON.
  */
 public class ChapterData {
@@ -23,12 +23,6 @@ public class ChapterData {
     @Setter
     @SerializedName("name")
     private String name;
-
-    /**
-     * The in-game date when this chapter takes place.
-     */
-    @SerializedName("date")
-    private String date;
 
     /**
      * The order index of this chapter relative to others in the path.
@@ -63,13 +57,11 @@ public class ChapterData {
      *
      * @param id    the unique identifier for this chapter
      * @param name  the display name
-     * @param date  the in-game date
      * @param index the order index
      */
-    public ChapterData(String id, String name, String date, int index) {
+    public ChapterData(String id, String name, int index) {
         this.id = id;
         this.name = name;
-        this.date = date;
         this.index = index;
     }
 
@@ -78,14 +70,12 @@ public class ChapterData {
      *
      * @param id    the unique identifier for this chapter
      * @param name  the display name
-     * @param date  the in-game date
      * @param index the order index
      * @param warp  the optional warp destination
      */
-    public ChapterData(String id, String name, String date, int index, String warp) {
+    public ChapterData(String id, String name, int index, String warp) {
         this.id = id;
         this.name = name;
-        this.date = date;
         this.index = index;
         this.warp = warp;
     }
@@ -102,13 +92,6 @@ public class ChapterData {
      */
     public String getName() {
         return name == null ? "" : name;
-    }
-
-    /**
-     * @return The start date of this chapter
-     */
-    public String getDate() {
-        return date == null ? "" : date;
     }
 
     /**
