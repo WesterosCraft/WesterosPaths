@@ -46,10 +46,8 @@ public class ClientConfigManager extends ConfigManager<ClientConfig>
         }
         else
         {
-            PacketRegistry.PATH_DATA_REQUEST.send(response ->
+            PacketRegistry.PATH_DATA_REQUEST.send(json ->
             {
-                String json = response.json();
-
                 Type listType = new TypeToken<ArrayList<PathData>>()
                 {
                 }.getType();
