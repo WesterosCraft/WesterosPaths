@@ -42,14 +42,8 @@ public class Compression
         try (ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(compressed);
              GZIPInputStream gzipInputStream = new GZIPInputStream(byteArrayInputStream))
         {
-            byte[] buffer = new byte[1024];
-            StringBuilder outStr = new StringBuilder();
-            int len;
-            while ((len = gzipInputStream.read(buffer)) != -1)
-            {
-                outStr.append(new String(buffer, 0, len, StandardCharsets.UTF_8));
-            }
-            return outStr.toString();
+            // Decoded in one pass so a multi byte character split across reads is not corrupted.
+            return new String(gzipInputStream.readAllBytes(), StandardCharsets.UTF_8);
         }
         catch (IOException e)
         {
