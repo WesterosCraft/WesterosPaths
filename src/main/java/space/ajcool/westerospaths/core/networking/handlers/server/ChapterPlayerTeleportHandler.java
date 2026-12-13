@@ -31,7 +31,7 @@ public class ChapterPlayerTeleportHandler {
             if (startWarp.isPresent() && FabricLoader.getInstance().isModLoaded("huskhomes")) {
                 WesterosPaths.LOGGER.info("Attempting to warp player {} at {}", player.getUuidAsString(), startWarp.get());
                 WarpExecutor warpExecutor = new WarpExecutor();
-                warpExecutor.warpTo(player, startWarp.get());
+                warpExecutor.warpTo(server, player, startWarp.get());
             } else {
                 final BlockPos start = WesterosPaths.CONFIG.getChapterStartCoordinates(pathId, chapterId);
 
