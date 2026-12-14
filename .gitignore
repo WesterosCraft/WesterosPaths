@@ -126,3 +126,6 @@ review/
 .devauth/microsoft_accounts.json
 !README.md
 *.md
+!README.md
+!AGENTS.md
+!CLAUDE.md
