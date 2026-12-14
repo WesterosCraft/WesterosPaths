@@ -1,0 +1,183 @@
+package space.ajcool.westerospaths.mc.blocks;
+
+import com.mojang.serialization.MapCodec;
+import lombok.extern.slf4j.Slf4j;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import space.ajcool.westerospaths.WesterosPathsClient;
+import space.ajcool.westerospaths.core.Client;
+import space.ajcool.westerospaths.core.PermissionHelper;
+import space.ajcool.westerospaths.core.networking.PacketRegistry;
+import space.ajcool.westerospaths.core.networking.packets.server.PathMarkerUpdatePacket;
+import space.ajcool.westerospaths.mc.blocks.entities.PathMarkerBlockEntity;
+import space.ajcool.westerospaths.mc.items.ModItems;
+import space.ajcool.westerospaths.screens.Screens;
+
+/**
+ * Custom block for Path Markers.
+ * Players place these blocks to define waypoints and trail segments in paths.
+ * Supports Ctrl+click to open the marker editor and regular clicks to link markers.
+ */
+@Slf4j(topic = "westerospaths")
+public class PathMarkerBlock extends BaseEntityBlock {
+
+    /**
+     * Codec used by vanilla block serialization.
+     */
+    public static final MapCodec<PathMarkerBlock> CODEC = simpleCodec(PathMarkerBlock::new);
+
+    /**
+     * The block position of the currently selected origin marker for linking paths,
+     * or null if no marker is currently selected.
+     */
+    public static BlockPos selectedBlockPosition = null;
+
+    /**
+     * Constructs a PathMarkerBlock with the given Minecraft block properties.
+     *
+     * @param properties the block settings (non-opaque, no collision, indestructible, etc.)
+     */
+    public PathMarkerBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+    }
+
+    /**
+     * Gets the vanilla block codec for this block type.
+     *
+     * @return the path marker block codec
+     */
+    @Override
+    protected @NotNull MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
+    /**
+     * Handles the player clicking on a Path Marker block.
+     * Validates permissions and delegates to {@link #validateOnUse} if the player has edit permission.
+     *
+     * @param blockState     the state of the block
+     * @param level          the world
+     * @param blockPos       the position of the block
+     * @param player         the player who clicked
+     * @param blockHitResult the hit result
+     * @return the action result (CONSUME if handled, PASS otherwise)
+     */
+    @Override
+    protected @NotNull InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
+        BlockEntity selectedBlockEntity = level.getBlockEntity(blockPos);
+
+        if (selectedBlockEntity == null) return InteractionResult.PASS;
+        if (!player.isHolding(ModItems.PATH_MARKER) || !(selectedBlockEntity instanceof PathMarkerBlockEntity pathMarkerBlockEntity))
+            return InteractionResult.PASS;
+        if (!level.isClientSide()) return InteractionResult.CONSUME;
+
+        if (PermissionHelper.hasEditPermission(player)) {
+            this.validateOnUse(level, blockPos, pathMarkerBlockEntity, player);
+        }
+
+        return InteractionResult.CONSUME;
+    }
+
+    /**
+     * Validates the player's interaction with the Path Marker block.
+     * If Ctrl is held, opens the marker editor. Otherwise, links markers for path traversal.
+     *
+     * @param level                 the world
+     * @param blockPos              the position of this block
+     * @param pathMarkerBlockEntity the block entity
+     * @param player                the player interacting
+     */
+    public void validateOnUse(Level level, BlockPos blockPos, PathMarkerBlockEntity pathMarkerBlockEntity, Player player) {
+        Minecraft.getInstance().execute(() -> {
+            if (Client.isCtrlDown()) {
+                Screens.openEditorScreen(pathMarkerBlockEntity);
+                return;
+            }
+
+            if (selectedBlockPosition == null) {
+                selectedBlockPosition = blockPos;
+
+                var message = Component.empty()
+                        .append(Component.literal("WesterosPaths: ").withStyle(ChatFormatting.DARK_AQUA))
+                        .append(Component.literal("Selected origin block.").withStyle(ChatFormatting.BLUE));
+
+                player.sendSystemMessage(message);
+
+            } else {
+
+                BlockEntity blockEntity = level.getBlockEntity(selectedBlockPosition);
+
+                if (blockEntity instanceof PathMarkerBlockEntity pathMarker) {
+                    MutableComponent message;
+
+                    if (selectedBlockPosition.equals(blockPos)) {
+                        message = Component.empty()
+                                .append(Component.literal("WesterosPaths: ").withStyle(ChatFormatting.DARK_AQUA))
+                                .append(Component.literal("Target block removed.").withStyle(ChatFormatting.RED));
+
+                        PathMarkerBlockEntity.ChapterNbtData data = pathMarker.getChapterData(WesterosPathsClient.CONFIG.getSelectedPathId(), WesterosPathsClient.CONFIG.getCurrentChapterId());
+                        data.removeTarget();
+                    } else {
+                        message = Component.empty()
+                                .append(Component.literal("WesterosPaths: ").withStyle(ChatFormatting.DARK_AQUA))
+                                .append(Component.literal("Target block set.").withStyle(ChatFormatting.GREEN));
+
+                        PathMarkerBlockEntity.ChapterNbtData data = pathMarker.getChapterData(WesterosPathsClient.CONFIG.getSelectedPathId(), WesterosPathsClient.CONFIG.getCurrentChapterId());
+                        data.setTarget(blockPos.subtract(selectedBlockPosition));
+                    }
+
+                    PathMarkerUpdatePacket packet = new PathMarkerUpdatePacket(pathMarker.getBlockPos(), pathMarker.saveWithoutMetadata(level.registryAccess()));
+                    PacketRegistry.PATH_MARKER_UPDATE.send(packet, null);
+                    player.sendSystemMessage(message);
+                    log.info("Sending Update Packet");
+                }
+
+                selectedBlockPosition = null;
+            }
+        });
+    }
+
+    @Override
+    public boolean propagatesSkylightDown(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+        return true;
+    }
+
+    @Override
+    public @NotNull RenderShape getRenderShape(BlockState blockState) {
+        return RenderShape.INVISIBLE;
+    }
+
+    @Override
+    public float getShadeBrightness(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+        return 1.0F;
+    }
+
+    @Override
+    public @NotNull VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+        return collisionContext.isHoldingItem(ModItems.PATH_MARKER) ? Shapes.block() : Shapes.empty();
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new PathMarkerBlockEntity(blockPos, blockState);
+    }
+}

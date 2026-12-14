@@ -1,40 +1,43 @@
 {
   "schemaVersion": 1,
-  "id": "ardapaths",
+  "id": "westerospaths",
   "version": "${version}",
-  "name": "ArdaPaths",
-  "description": "Visualizing different paths across the world of Arda",
+  "name": "WesterosPaths",
+  "description": "Animated story trails that guide players through Westeros. Based on ArdaPaths by ArdaCraft, changed for WesterosCraft.",
   "authors": [
-    "Ajcool"
+    "Ajcool",
+    "Paul",
+    "ArdaCraft",
+    "WesterosCraft"
   ],
   "contact": {
-    "website": "ajcool.space",
-    "repo": "https://github.com/jakep/ardapaths"
+    "homepage": "https://modrinth.com/mod/westeros-paths",
+    "sources": "https://github.com/WesterosCraft/WesterosPaths"
   },
-  "license": "All-Rights-Reserved",
-  "icon": "assets/ardapaths/icon.png",
+  "license": "CC-BY-4.0",
+  "icon": "assets/westerospaths/icon.png",
   "environment": "*",
   "entrypoints": {
     "client": [
-      "space.ajcool.ardapaths.ArdaPathsClient"
+      "space.ajcool.westerospaths.WesterosPathsClient"
     ],
     "main": [
-      "space.ajcool.ardapaths.ArdaPaths"
+      "space.ajcool.westerospaths.WesterosPaths"
     ],
     "arda-regions:api": [
-      "space.ajcool.ardapaths.core.consumers.ArdaRegionsConsumer"
+      "space.ajcool.westerospaths.core.consumers.ArdaRegionsConsumer"
     ],
     "ardamaps:api": [
-      "space.ajcool.ardapaths.core.consumers.ArdaMapsConsumer"
+      "space.ajcool.westerospaths.core.consumers.ArdaMapsConsumer"
     ]
   },
   "mixins": [
     {
-      "config": "ardapaths.mixins.json",
+      "config": "westerospaths.mixins.json",
       "environment": "client"
     }
   ],
-  "accessWidener": "arda-path.accesswidener",
+  "accessWidener": "westeros-path.accesswidener",
   "depends": {
     "fabricloader": ">=${loader_version}",
     "fabric": "*",
@@ -50,6 +53,7 @@
     "luckperms": "*"
   },
   "custom": {
-    "ardapaths:api_entrypoint": "space.ajcool.ardapaths.api.ArdaPathsApiEntrypoint"
+    "westerospaths:upstream": "https://github.com/ArdaCraft/ArdaPaths",
+    "westerospaths:api_entrypoint": "space.ajcool.westerospaths.api.WesterosPathsApiEntrypoint"
   }
 }

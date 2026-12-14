@@ -1,0 +1,10 @@
+{
+  "trail_sound": {
+    "sounds": [
+      {
+        "name": "westerospaths:trail_sound",
+        "stream": true
+      }
+    ]
+  }
+}
