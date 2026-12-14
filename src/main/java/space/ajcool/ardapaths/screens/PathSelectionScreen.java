@@ -344,7 +344,7 @@ public class PathSelectionScreen extends ArdaPathsScreen {
     private @NotNull Button initializeAutoWalkKeybindButton(int x, int y) {
         Button button = Button.builder(
                         ArdaPathsClient.AUTO_WALK_KEY.getTranslatedKeyMessage(),
-                        _ -> this.minecraft.setScreen(new KeyBindsScreen(this, this.minecraft.options)))
+                        ignored -> this.minecraft.setScreen(new KeyBindsScreen(this, this.minecraft.options)))
                 .bounds(x, y, UI_ELEMENT_WIDTH, UI_ELEMENT_HEIGHT)
                 .build();
         button.setTooltip(Tooltip.create(Component.translatable("ardapaths.client.configuration.screens.auto_walk_keybind_tooltip")));
