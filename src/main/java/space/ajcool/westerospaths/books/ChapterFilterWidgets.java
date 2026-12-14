@@ -10,6 +10,7 @@ import net.minecraft.network.chat.MutableComponent;
 import space.ajcool.westerospaths.core.data.config.shared.ChapterData;
 import space.ajcool.westerospaths.screens.widgets.DropdownWidget;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
@@ -26,24 +27,24 @@ public final class ChapterFilterWidgets {
     }
 
     /**
-     * Builds the menu that filters by book.
+     * Builds the book menu that sits next to a chapter menu. It lists the books of the selected path.
      *
-     * @param filter     filter to change
+     * @param filter     filter that holds the selected book
+     * @param chapters   chapters of the selected path
      * @param x          left edge
      * @param y          top edge
      * @param width      menu width
      * @param height     menu height
      * @param shortNames whether to show "AGOT" instead of the full title
-     * @param onChange   called after the filter changed
+     * @param onSelect   called with the chosen book id, or null for all books
      * @return the menu
      */
-    public static DropdownWidget<BookData> bookFilter(ChapterFilter filter, int x, int y, int width, int height, boolean shortNames, Runnable onChange) {
+    public static DropdownWidget<BookData> bookFilter(ChapterFilter filter, List<ChapterData> chapters, int x, int y, int width, int height,
+                                                      boolean shortNames, Consumer<String> onSelect) {
         return bookMenu(x, y, width, height, Component.translatable("westerospaths.client.books.book"),
                 Component.translatable(shortNames ? "westerospaths.client.books.all_short" : "westerospaths.client.books.all"),
-                shortNames, filter.book(), book -> {
-                    filter.setBook(book == null ? null : book.id());
-                    onChange.run();
-                });
+                filter.booksIn(chapters, Books.forClient()), shortNames, filter.book(),
+                book -> onSelect.accept(book == null ? null : book.id()));
     }
 
     /**
@@ -55,18 +56,19 @@ public final class ChapterFilterWidgets {
      * @param height     menu height
      * @param title      text above the menu
      * @param none       text for no book
+     * @param books      books to list
      * @param shortNames whether to show "AGOT" instead of the full title
      * @param selectedId id of the selected book
      * @param onSelect   called with the chosen book, or null
      * @return the menu
      */
     public static DropdownWidget<BookData> bookMenu(int x, int y, int width, int height, Component title, Component none,
-                                                    boolean shortNames, String selectedId, Consumer<BookData> onSelect) {
+                                                    List<BookData> books, boolean shortNames, String selectedId, Consumer<BookData> onSelect) {
         return DropdownWidget.<BookData>create()
                 .setPosition(x, y)
                 .setSize(width, height)
                 .setTitle(title)
-                .setOptions(Books.forClient())
+                .setOptions(books)
                 .setOptionDisplay(book -> Component.literal(shortNames ? book.shortName() : book.name()))
                 .setNullDisplay(none)
                 .setAllowNull(true)
@@ -120,13 +122,16 @@ public final class ChapterFilterWidgets {
     }
 
     /**
-     * Finds a book this client knows.
+     * Finds a book by id. A book that is missing from the server's list is still returned, named after its id,
+     * so that editing a chapter does not erase it.
      *
-     * @param id book id
-     * @return the book, or null
+     * @param id book id, may be empty
+     * @return the book, or null for no book
      */
     public static BookData byId(String id) {
-        return Books.forClient().stream().filter(book -> book.id().equalsIgnoreCase(id)).findFirst().orElse(null);
+        if (id == null || id.isEmpty()) return null;
+        return Books.forClient().stream().filter(book -> book.id().equalsIgnoreCase(id)).findFirst()
+                .orElseGet(() -> new BookData(id, id.toUpperCase(Locale.ROOT)));
     }
 
     /**

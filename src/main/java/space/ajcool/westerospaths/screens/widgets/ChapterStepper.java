@@ -31,11 +31,11 @@ public final class ChapterStepper {
      * @param totalWidth total width occupied by both buttons, gaps, and dropdown
      * @param height widget height
      * @param dropdown configured chapter dropdown
+     * @param chapters chapters to step through in order, which can be more than the dropdown lists
      * @param onSelect callback that applies an adjacent chapter selection
      */
     public static void build(Consumer<AbstractWidget> widgetAdder, int x, int y, int totalWidth, int height,
-                             DropdownWidget<ChapterData> dropdown, Consumer<ChapterData> onSelect) {
-        List<ChapterData> chapters = dropdown.getOptions();
+                             DropdownWidget<ChapterData> dropdown, List<ChapterData> chapters, Consumer<ChapterData> onSelect) {
         int selectedIndex = chapters.indexOf(dropdown.getSelected());
 
         Button previous = Button.builder(Component.literal("◀"), ignored ->

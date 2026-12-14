@@ -109,6 +109,42 @@ public final class Books {
     }
 
     /**
+     * Works out the index that puts a chapter at the end of its book. Books the path does not have yet go after
+     * the book before them in reading order.
+     *
+     * @param path      path that has or gets the chapter
+     * @param chapterId id of the chapter when it already exists, or an empty string for a new one
+     * @param book      book id, or an empty string for the end of the path
+     * @param books     known books in reading order
+     * @return index to save the chapter with
+     */
+    public static int indexAtEndOf(PathData path, String chapterId, String book, List<BookData> books) {
+        int order = order(book, books);
+        int last = path.getChapters().stream()
+                .filter(chapter -> !chapter.getId().equals(chapterId))
+                .filter(chapter -> order < 0 || order(chapter.getBook(), books) <= order)
+                .mapToInt(ChapterData::getIndex).max().orElse(0);
+
+        // Saving an existing chapter further back first closes the gap it leaves.
+        ChapterData existing = path.getChapter(chapterId);
+        return existing != null && existing.getIndex() < last ? last : last + 1;
+    }
+
+    /**
+     * Returns the position of a book in the reading order.
+     *
+     * @param book  book id
+     * @param books known books in reading order
+     * @return position, or -1 when the book is empty or unknown
+     */
+    private static int order(String book, List<BookData> books) {
+        for (int i = 0; i < books.size(); i++) {
+            if (books.get(i).id().equalsIgnoreCase(book)) return i;
+        }
+        return -1;
+    }
+
+    /**
      * Returns the text before a separator.
      *
      * @param text      text to split, may be null

@@ -59,7 +59,7 @@ class BooksTest {
         assertEquals(2, filter.paths(paths, PathData::getSortedChapters).size());
 
         filter.setBook("agot");
-        assertEquals(List.of("bran"), filter.paths(paths, PathData::getSortedChapters).stream().map(PathData::getId).toList());
+        assertEquals(2, filter.paths(paths, PathData::getSortedChapters).size());
         assertEquals(List.of("got_bran_1"), ids(filter.chapters(paths.getFirst().getSortedChapters())));
 
         filter.setBook(null);
@@ -89,7 +89,56 @@ class BooksTest {
                 .map(ChapterFilter.Match::chapter).toList());
 
         filter.setBook("agot");
-        assertTrue(filter.search(config.getPaths(), PathData::getSortedChapters, "acok").isEmpty());
+        assertEquals(2, filter.search(config.getPaths(), PathData::getSortedChapters, "acok").size());
+    }
+
+    /**
+     * Verifies the book and the selected chapter can not disagree.
+     */
+    @Test
+    void bookFollowsChapter() {
+        ServerConfig config = config();
+        Books.fillMissing(config);
+        List<ChapterData> bran = config.getPath("bran").getSortedChapters();
+        ChapterData agot = config.getPath("bran").getChapter("got_bran_1");
+        ChapterData acok = config.getPath("bran").getChapter("acok_bran_1");
+        ChapterFilter filter = new ChapterFilter();
+
+        assertEquals(List.of("agot", "acok"), filter.booksIn(bran, BookData.DEFAULTS).stream().map(BookData::id).toList());
+        assertEquals(List.of("acok"), filter.booksIn(config.getPath("theon").getSortedChapters(), BookData.DEFAULTS).stream().map(BookData::id).toList());
+
+        ChapterData other = new ChapterData("twow_bran_1", "Bran I", 3);
+        other.setBook("twow");
+        assertEquals(List.of(new BookData("twow", "TWOW")), filter.booksIn(List.of(other), BookData.DEFAULTS));
+
+        filter.follow(agot);
+        assertEquals("", filter.book());
+        assertSame(acok, filter.pickBook("acok", agot, bran));
+        assertSame(acok, filter.pickBook("acok", acok, bran));
+        filter.follow(agot);
+        assertEquals("agot", filter.book());
+        assertSame(agot, filter.pickBook(null, agot, bran));
+        assertEquals("", filter.book());
+    }
+
+    /**
+     * Verifies a chapter lands at the end of its book, also in a book the path does not have yet.
+     */
+    @Test
+    void indexFollowsBook() {
+        ServerConfig config = config();
+        Books.fillMissing(config);
+        PathData bran = config.getPath("bran");
+
+        assertEquals(2, Books.indexAtEndOf(bran, "", "agot", BookData.DEFAULTS));
+        assertEquals(3, Books.indexAtEndOf(bran, "", "affc", BookData.DEFAULTS));
+        assertEquals(3, Books.indexAtEndOf(bran, "", "", BookData.DEFAULTS));
+
+        ChapterData moved = new ChapterData("got_bran_1", "Bran I", Books.indexAtEndOf(bran, "got_bran_1", "affc", BookData.DEFAULTS));
+        moved.setBook("affc");
+        bran.placeChapter(moved);
+        assertEquals(List.of("default", "acok_bran_1", "got_bran_1"), ids(bran.getSortedChapters()));
+        assertEquals(2, moved.getIndex());
     }
 
     /**

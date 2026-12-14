@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import space.ajcool.westerospaths.WesterosPathsClient;
 import space.ajcool.westerospaths.books.BookData;
+import space.ajcool.westerospaths.books.Books;
 import space.ajcool.westerospaths.books.ChapterFilter;
 import space.ajcool.westerospaths.books.ChapterFilterWidgets;
 import space.ajcool.westerospaths.books.ChapterSearchBox;
@@ -25,6 +26,7 @@ import space.ajcool.westerospaths.paths.Paths;
 import space.ajcool.westerospaths.screens.layout.ScreenLayout;
 import space.ajcool.westerospaths.screens.widgets.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -48,6 +50,9 @@ public class ChapterEditScreen extends WesterosPathsScreen {
 
     /** Dropdown widget for the book the chapter belongs to */
     private DropdownWidget<BookData> bookDropdown;
+
+    /** Book menu in front of the chapter menu. */
+    private DropdownWidget<BookData> bookFilterDropdown;
 
     /** Dropdown widget for selecting chapters */
     private DropdownWidget<ChapterData> chapterDropdown;
@@ -122,11 +127,17 @@ public class ChapterEditScreen extends WesterosPathsScreen {
 
         PathData selectedPath = editingPathId == null ? WesterosPathsClient.CONFIG.getSelectedPath() : WesterosPathsClient.CONFIG.getPath(editingPathId);
         y += 34;
-        this.addRenderableWidget(ChapterFilterWidgets.bookFilter(ChapterFilter.EDITOR, centerX - 140, y, 56, 20, true, this::onFilterChanged));
+        this.addRenderableWidget(new ChapterSearchBox(centerX + 32, y, 86, 20, 180,
+                text -> ChapterFilter.EDITOR.search(WesterosPathsClient.CONFIG.getPaths(), PathData::getSortedChapters, text),
+                match -> {
+                    editingPathId = match.path().getId();
+                    initialChapterId = match.chapter().getId();
+                    this.rebuildWidgets();
+                }));
         this.addRenderableWidget(ChapterFilterWidgets.showButton(ChapterFilter.EDITOR, centerX + 120, y, 20, 20, true, this::onFilterChanged));
         pathDropdown = this.addRenderableWidget(DropdownWidget.<PathData>create()
-                .setPosition(centerX - 82, y)
-                .setSize(200, 20)
+                .setPosition(centerX - 140, y)
+                .setSize(170, 20)
                 .setTitle(Component.translatable("westerospaths.client.chapter.configuration.screens.select_path"))
                 .setOptions(ChapterFilter.EDITOR.paths(WesterosPathsClient.CONFIG.getPaths(), PathData::getSortedChapters))
                 .setOptionDisplay(path ->
@@ -187,18 +198,13 @@ public class ChapterEditScreen extends WesterosPathsScreen {
                 .build());
 
         List<ChapterData> chapters = sortedChapters(selectedPath);
+        if (ChapterFilter.EDITOR.chapters(chapters).isEmpty()) ChapterFilter.EDITOR.setBook(null);
 
         y += 33;
-        this.addRenderableWidget(new ChapterSearchBox(centerX + 12, y, 86, 20, 180,
-                text -> ChapterFilter.EDITOR.search(WesterosPathsClient.CONFIG.getPaths(), PathData::getSortedChapters, text),
-                match -> {
-                    editingPathId = match.path().getId();
-                    initialChapterId = match.chapter().getId();
-                    this.rebuildWidgets();
-                }));
+        bookFilterDropdown = this.addRenderableWidget(ChapterFilterWidgets.bookFilter(ChapterFilter.EDITOR, chapters, centerX - 140, y, 56, 20, true, this::onBookPicked));
         chapterDropdown = this.addRenderableWidget(DropdownWidget.<ChapterData>create()
-                .setPosition(centerX - 140, y)
-                .setSize(150, 20)
+                .setPosition(centerX - 82, y)
+                .setSize(180, 20)
                 .setTitle(Component.literal("Select Chapter to Edit:"))
                 .setOptions(ChapterFilter.EDITOR.chapters(chapters))
                 .setOptionDisplay(chapter ->
@@ -253,8 +259,7 @@ public class ChapterEditScreen extends WesterosPathsScreen {
 
         addRowLabel(y += 28, "westerospaths.client.chapter.configuration.screens.label.index");
         bookDropdown = this.addRenderableWidget(ChapterFilterWidgets.bookMenu(centerX - 23, y, 98, 20, Component.empty(),
-                Component.translatable("westerospaths.client.books.none"), false, "", ignored -> {
-                }));
+                Component.translatable("westerospaths.client.books.none"), Books.forClient(), false, "", this::onChapterBookChanged));
         indexInput = this.addRenderableWidget(InputBoxWidget.create()
                 .setX(centerX - 75)
                 .setY(y)
@@ -315,8 +320,8 @@ public class ChapterEditScreen extends WesterosPathsScreen {
                         button ->
                         {
                             resetFields();
-                            bookDropdown.setSelected(ChapterFilterWidgets.byId(ChapterFilter.EDITOR.book()));
-                            indexInput.reset(String.valueOf(nextIndex(pathDropdown.getSelected())));
+                            selectChapterBook(ChapterFilter.EDITOR.book());
+                            onChapterBookChanged(bookDropdown.getSelected());
                         })
                 .pos(centerX + 100, addButtonY)
                 .size(20, 20)
@@ -376,8 +381,6 @@ public class ChapterEditScreen extends WesterosPathsScreen {
 
                             List<ChapterData> refreshedChapters = sortedChapters(path);
                             ChapterData savedChapter = findChapter(refreshedChapters, chapter.getId());
-                            chapterDropdown.setOptions(ChapterFilter.EDITOR.chapters(refreshedChapters));
-                            chapterDropdown.setSelected(savedChapter);
                             if (savedChapter != null) {
                                 loadChapter(savedChapter);
                             }
@@ -436,7 +439,6 @@ public class ChapterEditScreen extends WesterosPathsScreen {
                 .orElse(null);
 
         if (initialChapter != null) {
-            chapterDropdown.setSelected(initialChapter);
             loadChapter(initialChapter);
         }
         initialChapterId = null;
@@ -449,11 +451,13 @@ public class ChapterEditScreen extends WesterosPathsScreen {
      */
     private void loadChapter(ChapterData chapter) {
         creatingNew = false;
+        ChapterFilter.EDITOR.follow(chapter);
+        refreshChapterMenus(chapter);
         idInput.disable();
         idInput.setValue(chapter.getId());
         nameInput.setValue(chapter.getName());
         indexInput.setValue(String.valueOf(chapter.getIndex()));
-        bookDropdown.setSelected(ChapterFilterWidgets.byId(chapter.getBook()));
+        selectChapterBook(chapter.getBook());
         warpInput.setValue(chapter.getWarp());
         setCoordinateFields(chapter.getCoordinates(), chapter.getCoordinates() != null ? chapter.getDimension() : "");
     }
@@ -469,29 +473,68 @@ public class ChapterEditScreen extends WesterosPathsScreen {
     }
 
     /**
-     * Narrows the path and chapter menus after a filter change. The fields being edited stay as they are.
+     * Narrows the menus after the start point rule changed. The fields being edited stay as they are.
      */
     private void onFilterChanged() {
         pathDropdown.setOptions(ChapterFilter.EDITOR.paths(WesterosPathsClient.CONFIG.getPaths(), PathData::getSortedChapters));
-        chapterDropdown.setOptions(ChapterFilter.EDITOR.chapters(sortedChapters(pathDropdown.getSelected())));
+        refreshChapterMenus(chapterDropdown.getSelected());
     }
 
     /**
-     * Suggests the index for a new chapter: after the last chapter of the filtered book, or at the end of the path.
-     * Saving moves later chapters up by one.
+     * Narrows the chapter menu to a book and opens a chapter of that book when another one was open.
      *
-     * @param path path that gets the chapter
-     * @return suggested index
+     * @param book chosen book id, or null for all books
      */
-    private static int nextIndex(PathData path) {
-        if (path == null) return 1;
+    private void onBookPicked(String book) {
+        ChapterData current = chapterDropdown.getSelected();
+        ChapterData chapter = ChapterFilter.EDITOR.pickBook(book, current, sortedChapters(pathDropdown.getSelected()));
+        if (current == null || chapter == current) refreshChapterMenus(current);
+        else loadChapter(chapter);
+    }
 
-        String book = ChapterFilter.EDITOR.book();
-        List<ChapterData> chapters = path.getSortedChapters();
-        return chapters.stream()
-                .filter(chapter -> !book.isEmpty() && book.equalsIgnoreCase(chapter.getBook()))
-                .mapToInt(ChapterData::getIndex).max()
-                .orElseGet(() -> chapters.stream().mapToInt(ChapterData::getIndex).max().orElse(0)) + 1;
+    /**
+     * Refreshes the book and chapter menus of the selected path.
+     *
+     * @param selected chapter to show as selected, or null for none
+     */
+    private void refreshChapterMenus(ChapterData selected) {
+        List<ChapterData> chapters = sortedChapters(pathDropdown.getSelected());
+        bookFilterDropdown.setOptions(ChapterFilter.EDITOR.booksIn(chapters, Books.forClient()));
+        bookFilterDropdown.setSelected(ChapterFilterWidgets.byId(ChapterFilter.EDITOR.book()));
+        chapterDropdown.setOptions(ChapterFilter.EDITOR.chapters(chapters));
+        chapterDropdown.setSelected(selected);
+    }
+
+    /**
+     * Shows a book in the form. A book that is missing from the server's list is added, so saving keeps it.
+     *
+     * @param id book id, or an empty string for none
+     */
+    private void selectChapterBook(String id) {
+        BookData book = ChapterFilterWidgets.byId(id);
+        List<BookData> books = new ArrayList<>(Books.forClient());
+        if (book != null && !books.contains(book)) books.add(book);
+        bookDropdown.setOptions(books);
+        bookDropdown.setSelected(book);
+    }
+
+    /**
+     * Moves the index along with the book, so the chapter lands at the end of that book.
+     * Saving makes room for it. A chapter put back in its saved book gets its saved index back.
+     *
+     * @param book chosen book, or null for none
+     */
+    private void onChapterBookChanged(BookData book) {
+        PathData path = pathDropdown.getSelected();
+        if (path == null) return;
+
+        String id = book == null ? "" : book.id();
+        ChapterData existing = creatingNew ? null : path.getChapter(idInput.getValue());
+        if (existing != null && (id.isEmpty() || id.equalsIgnoreCase(existing.getBook()))) {
+            indexInput.setValue(String.valueOf(existing.getIndex()));
+            return;
+        }
+        indexInput.reset(String.valueOf(Books.indexAtEndOf(path, existing == null ? "" : existing.getId(), id, Books.forClient())));
     }
 
     /**
@@ -760,8 +803,8 @@ public class ChapterEditScreen extends WesterosPathsScreen {
                 () -> {
 
                     Paths.deleteChapter(path.getId(), chapter);
-                    chapterDropdown.setOptions(ChapterFilter.EDITOR.chapters(sortedChapters(path)));
                     resetFields();
+                    refreshChapterMenus(null);
                 },
                 // Popup closed / decline
                 () -> log.info("Canceled chapter deletion."),

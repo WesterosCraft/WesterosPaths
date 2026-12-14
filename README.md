@@ -9,7 +9,7 @@ Animated story trails that guide players through the [WesterosCraft](https://wes
 
 ## What WesterosPaths adds to ArdaPaths
 
-- Every chapter has a book, and the Pathfinder, marker editor and chapter editor share one filter: book, path, search, and whether a chapter is ready to walk.
+- Every chapter has a book. The book and chapter menus work together in the Pathfinder, the marker editor and the chapter editor, with a search over all paths and a switch for chapters that are ready to walk.
 - The path list sent to players can be 1,000,000 characters instead of 32,767, so hundreds of chapters fit.
 - Holding right-click on a marker no longer counts as extra clicks, which used to delete the saved link.
 - The default paths, dates and calendar are for Westeros.
@@ -69,7 +69,7 @@ Accessed through the marker configuration screen by clicking the `Edit Chapters`
 - `name` the name of the chapter. Will be displayed on chapter changed on a trail when using the Pathfinder if the user enabled the chapter titles display
 - `date` the date associated with this message / event (display purposes only)
 - `index` the index of the chapter : this will determine its position in the chapter selection dropdowns and is used in dertermining which chapter to switch to when changing chapters.
-- `book` the book the chapter belongs to. With a book filter active, new chapters get that book and the index after its last chapter.
+- `book` the book the chapter belongs to. Changing it also changes the index, so the chapter lands at the end of that book. New chapters start with the book chosen in the `Book` menu.
 - `warp` the optional HuskHomes warp name for this chapter. Warp names stay separate from coordinates.
 - `Coordinates` the optional `x`, `y`, and `z` chapter-start position. Coordinates are preferred over warp resolution when returning to a chapter start.
 - `Dimension` the dimension identifier for the coordinates, such as `minecraft:overworld`. It is required when coordinates are set and is saved together with them.
@@ -91,8 +91,8 @@ The pathfinder is an item that allows players to select and follow paths. When u
 
 <img alt="Pathfinder client UI" align="left" width="280" src="https://github.com/user-attachments/assets/46c50ff2-9468-4bad-ac23-b291f2142336">
 
-- `Book` shows only the paths and chapters of one book
-- `Search` finds chapters on every path by name, id, book or path name, such as `arya ii` or `agot jon`
+- `Book` sits next to the chapter menu and lists the books that path has chapters in. Picking one jumps to its first chapter. It follows the chapter, so stepping or walking into the next book changes it too. `All books` lists every chapter of the path.
+- `Search` finds chapters on every path and in every book by name, id, book or path name, such as `arya ii` or `agot jon`
 - `All` / `Ready` switches between every chapter and only the chapters that have a start, so can be walked
 - `Select a Path to Follow` dropdown allows selecting a character's path to follow
 - `Select a Chapter` dropdown allows selecting a chapter from the book within the selected path

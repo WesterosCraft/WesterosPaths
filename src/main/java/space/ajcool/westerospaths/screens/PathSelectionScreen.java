@@ -159,13 +159,20 @@ public class PathSelectionScreen extends WesterosPathsScreen {
 
         int left = center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap;
         y += uiElementVerticalGap + (compact ? 4 : TITLE_SPACING);
-        this.addRenderableWidget(ChapterFilterWidgets.bookFilter(ChapterFilter.PLAYER, left, y, UI_ELEMENT_WIDTH, UI_ELEMENT_HEIGHT, false, this::rebuildWidgets));
+        this.addRenderableWidget(initializePathSelectionDropDown(left, y));
         this.addRenderableWidget(new ChapterSearchBox(center + horizontalHalfCenterGap, y, UI_ELEMENT_WIDTH - 72, UI_ELEMENT_HEIGHT, UI_ELEMENT_WIDTH - 72 + 100,
                 text -> ChapterFilter.PLAYER.search(WesterosPathsClient.CONFIG.getPaths(), PathData::getVisibleChapters, text),
                 match -> selectPath(match.path(), match.chapter())));
         this.addRenderableWidget(ChapterFilterWidgets.showButton(ChapterFilter.PLAYER, center + horizontalHalfCenterGap + UI_ELEMENT_WIDTH - 70, y, 70, UI_ELEMENT_HEIGHT, false, this::rebuildWidgets));
 
-        this.addRenderableWidget(initializePathSelectionDropDown(left, y += uiElementVerticalGap + FILTER_SPACING));
+        y += uiElementVerticalGap + FILTER_SPACING;
+        ChapterFilter.PLAYER.follow(currentChapter);
+        List<ChapterData> pathChapters = currentPath == null ? List.of() : currentPath.getVisibleChapters();
+        this.addRenderableWidget(ChapterFilterWidgets.bookFilter(ChapterFilter.PLAYER, pathChapters, left, y, UI_ELEMENT_WIDTH, UI_ELEMENT_HEIGHT, false, book -> {
+            ChapterData chapter = ChapterFilter.PLAYER.pickBook(book, currentChapter, pathChapters);
+            if (chapter == currentChapter) this.rebuildWidgets();
+            else selectChapter(chapter);
+        }));
         this.initializeChapterSelectionDropDown(center + horizontalHalfCenterGap, y, currentPath, currentChapter);
         this.addRenderableWidget(initializeReturnToChapterStartButton(center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap, y += uiElementVerticalGap));
         this.addRenderableWidget(initializeReturnToPathButton(center + horizontalHalfCenterGap, y));
@@ -248,7 +255,8 @@ public class PathSelectionScreen extends WesterosPathsScreen {
                 .build();
 
         ChapterStepper.build(this::addRenderableWidget, x, y, UI_ELEMENT_WIDTH,
-                UI_ELEMENT_HEIGHT, dropdown, this::selectChapter);
+                UI_ELEMENT_HEIGHT, dropdown,
+                currentPath == null ? List.of() : ChapterFilter.PLAYER.chaptersInAllBooks(currentPath.getVisibleChapters()), this::selectChapter);
     }
 
     /**

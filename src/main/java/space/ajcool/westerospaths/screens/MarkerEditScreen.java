@@ -99,6 +99,12 @@ public class MarkerEditScreen extends WesterosPathsScreen {
     /** Whether the next initialization should reload form values from marker NBT. */
     private boolean reloadFromMarker = true;
 
+    /** Width of the book menu in front of the chapter menu. */
+    private static final int BOOK_MENU_WIDTH = 56;
+
+    /** Width of the button that opens the chapter editor. */
+    private static final int EDIT_CHAPTERS_WIDTH = 80;
+
     /** Server feedback from the most recent time-spread request. */
     private Component timeSpreadFeedback;
 
@@ -224,7 +230,7 @@ public class MarkerEditScreen extends WesterosPathsScreen {
         this.buildTitle(layout, top + 10);
         this.buildPathSelectionDropdown(layout.leftColumnX(), top + PATH_Y_OFFSET);
         this.buildChapterSelectionDropdown(layout.leftColumnX(), top + CHAPTER_Y_OFFSET);
-        this.buildEditChaptersButton(layout.panelRight() - 100, top + CHAPTER_Y_OFFSET);
+        this.buildEditChaptersButton(layout.panelRight() - EDIT_CHAPTERS_WIDTH, top + CHAPTER_Y_OFFSET);
         this.buildChapterStartCheckbox(layout.leftColumnX(), top + CHAPTER_START_Y_OFFSET);
         displayChapterTitleOnTrail = this.buildChapterStartHideTitleCheckbox(layout.panelRight() - CHAPTER_START_CHECKBOX_WIDTH, top + CHAPTER_START_Y_OFFSET);
         this.buildTabBar(layout.leftColumnX(), top + TAB_BAR_Y_OFFSET, layout.tabContentHeight());
@@ -655,14 +661,13 @@ public class MarkerEditScreen extends WesterosPathsScreen {
      * @param y the y coordinate of the dropdown
      */
     private void buildPathSelectionDropdown(int x, int y) {
-        this.addRenderableWidget(ChapterFilterWidgets.bookFilter(ChapterFilter.EDITOR, x, y, 56, CONTROL_HEIGHT, true, this::onFilterChanged));
         this.addRenderableWidget(new ChapterSearchBox(x + 218, y, 80, CONTROL_HEIGHT, 180,
                 text -> ChapterFilter.EDITOR.search(WesterosPathsClient.CONFIG.getPaths(), PathData::getSortedChapters, text),
                 match -> selectPathAndChapter(match.path(), match.chapter().getId())));
         this.addRenderableWidget(ChapterFilterWidgets.showButton(ChapterFilter.EDITOR, x + 300, y, 20, CONTROL_HEIGHT, true, this::onFilterChanged));
         this.addRenderableWidget(DropdownWidget.<PathData>create()
-                .setPosition(x + 58, y)
-                .setSize(158, CONTROL_HEIGHT)
+                .setPosition(x, y)
+                .setSize(216, CONTROL_HEIGHT)
                 .setTitle(Component.translatable("westerospaths.client.marker.configuration.screens.edit_path_data"))
                 .setOptions(ChapterFilter.EDITOR.paths(WesterosPathsClient.CONFIG.getPaths(), PathData::getSortedChapters))
                 .setOptionDisplay(item ->
@@ -803,14 +808,22 @@ public class MarkerEditScreen extends WesterosPathsScreen {
     private void buildChapterSelectionDropdown(int x, int y) {
         PathData selectedPath = WesterosPathsClient.CONFIG.getPath(selectedPathId);
 
-        List<ChapterData> chapters = selectedPath != null ? ChapterFilter.EDITOR.chapters(selectedPath.getSortedChapters()) : new ArrayList<>();
+        List<ChapterData> pathChapters = selectedPath != null ? selectedPath.getSortedChapters() : List.of();
+        ChapterData selectedChapter = selectedPath != null ? selectedPath.getChapter(selectedChapterId) : null;
+        ChapterFilter.EDITOR.follow(selectedChapter);
+        List<ChapterData> chapters = ChapterFilter.EDITOR.chapters(pathChapters);
 
-        var selection = WesterosPathsClient.CONFIG.getPath(selectedPathId);
-        var selectedChapter = selection != null ? selection.getChapter(selectedChapterId) : null;
+        this.addRenderableWidget(ChapterFilterWidgets.bookFilter(ChapterFilter.EDITOR, pathChapters, x, y, BOOK_MENU_WIDTH, CONTROL_HEIGHT, true, book -> {
+            ChapterData chapter = ChapterFilter.EDITOR.pickBook(book, selectedChapter, pathChapters);
+            if (chapter == selectedChapter) onFilterChanged();
+            else selectChapter(chapter);
+        }));
 
+        int stepperX = x + BOOK_MENU_WIDTH + 2;
+        int stepperWidth = MAIN_CONTROL_WIDTH - EDIT_CHAPTERS_WIDTH - BOOK_MENU_WIDTH - 4;
         DropdownWidget<ChapterData> dropdown = DropdownWidget.<ChapterData>create()
-                .setPosition(x + 22, y)
-                .setSize(MAIN_CONTROL_WIDTH - 105 - 44, CONTROL_HEIGHT)
+                .setPosition(stepperX + 22, y)
+                .setSize(stepperWidth - 44, CONTROL_HEIGHT)
                 .setTitle(Component.translatable("westerospaths.client.marker.configuration.screens.chapter"))
                 .setOptionDisplay(item ->
                 {
@@ -827,8 +840,8 @@ public class MarkerEditScreen extends WesterosPathsScreen {
                 .setOnSelect(this::selectChapter)
                 .build();
 
-        ChapterStepper.build(this::addRenderableWidget, x, y, MAIN_CONTROL_WIDTH - 105, CONTROL_HEIGHT,
-                dropdown, this::selectChapter);
+        ChapterStepper.build(this::addRenderableWidget, stepperX, y, stepperWidth, CONTROL_HEIGHT,
+                dropdown, ChapterFilter.EDITOR.chaptersInAllBooks(pathChapters), this::selectChapter);
     }
 
     /**
@@ -904,7 +917,7 @@ public class MarkerEditScreen extends WesterosPathsScreen {
         this.addRenderableWidget(Button.builder(
                         Component.translatable("westerospaths.client.marker.configuration.screens.edit_chapters"),
                         ignored -> this.minecraft.setScreen(new ChapterEditScreen(this, selectedPathId, selectedChapterId)))
-                .bounds(x, y, 100, 20)
+                .bounds(x, y, EDIT_CHAPTERS_WIDTH, 20)
                 .build());
     }
 
