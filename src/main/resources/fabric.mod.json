@@ -23,12 +23,6 @@
     ],
     "main": [
       "space.ajcool.westerospaths.WesterosPaths"
-    ],
-    "arda-regions:api": [
-      "space.ajcool.westerospaths.core.consumers.ArdaRegionsConsumer"
-    ],
-    "ardamaps:api": [
-      "space.ajcool.westerospaths.core.consumers.ArdaMapsConsumer"
     ]
   },
   "mixins": [
@@ -45,8 +39,6 @@
     "fabric-permissions-api-v0": "*"
   },
   "suggests": {
-    "arda-regions": "*",
-    "ardamaps": "*",
     "daylightchangerstruggle": "*",
     "weatherchanger": "*",
     "huskhomes": "*",

@@ -20,6 +20,7 @@ import space.ajcool.westerospaths.core.data.config.shared.ChapterData;
 import space.ajcool.westerospaths.core.data.config.shared.Color;
 import space.ajcool.westerospaths.core.data.config.shared.PathData;
 import space.ajcool.westerospaths.core.integration.DaylightCycles;
+import space.ajcool.westerospaths.core.integration.Waypoints;
 import space.ajcool.westerospaths.core.integration.Weathers;
 import space.ajcool.westerospaths.paths.Paths;
 import space.ajcool.westerospaths.paths.movement.AutoWalker;
@@ -188,8 +189,13 @@ public class PathSelectionScreen extends WesterosPathsScreen {
         this.addRenderableWidget(initializeAutoWalkKeybindButton(center + horizontalHalfCenterGap, y));
         this.addRenderableWidget(initializeAutoWalkSpeedSlider(center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap, y += uiElementVerticalGap));
         this.addRenderableWidget(initializeLightRadiusSlider(center + horizontalHalfCenterGap, y));
-        this.addCheckboxRow(initializeShowTrailWaypointsToggle(center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap, y += uiElementVerticalGap));
-        this.addCheckboxRow(initializeHideInterfaceToggle(center + horizontalHalfCenterGap, y));
+        y += uiElementVerticalGap;
+        if (Waypoints.isAvailable()) {
+            this.addCheckboxRow(initializeShowTrailWaypointsToggle(left, y));
+            this.addCheckboxRow(initializeHideInterfaceToggle(center + horizontalHalfCenterGap, y));
+        } else {
+            this.addCheckboxRow(initializeHideInterfaceToggle(left, y));
+        }
 
         if (Weathers.isAvailable() || DaylightCycles.isAvailable()) {
             this.addCheckboxRow(initializeDynamicEnvironmentToggle(center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap, y += uiElementVerticalGap));

@@ -31,8 +31,11 @@ How it works:
   merges small. Keep new WesterosCraft features in their own package too.
 - Editing needs the LuckPerms permission `westerospaths.edit`
   (`core/PermissionHelper`).
-- The `arda-regions` and `ardamaps` hooks (`core/consumers`, `stubs/`) do
-  nothing unless those mods are installed. Keep their outside names.
+- The ArdaRegions and ArdaMaps hooks (`core/consumers`, `stubs/`) are turned
+  off, because neither mod has a public 1.21.1 build. To turn one on again, add
+  its entrypoint (`arda-regions:api` or `ardamaps:api`) back to
+  `fabric.mod.json`; the waypoint setting in the Pathfinder then returns by
+  itself. Keep their outside names.
 - Mojang mappings (versions before 2.0 used Yarn), Lombok, JUnit. Version:
   `mod_version` in `gradle.properties`.
 
