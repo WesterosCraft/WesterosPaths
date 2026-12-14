@@ -76,6 +76,8 @@ public class WesterosPathsClient implements ClientModInitializer
             }
         });
 
+        ClientTickEvents.END_CLIENT_TICK.register(client -> PathMarkerBlock.useKeyHeld = client.options.useKey.isPressed());
+
         ClientTickEvents.END_CLIENT_TICK.register(client ->
         {
             if (callingForTeleport && MinecraftClient.getInstance().player != null)
