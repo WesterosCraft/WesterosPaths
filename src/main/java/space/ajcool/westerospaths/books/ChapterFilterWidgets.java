@@ -2,9 +2,12 @@ package space.ajcool.westerospaths.books;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import space.ajcool.westerospaths.core.data.config.shared.ChapterData;
 import space.ajcool.westerospaths.screens.widgets.DropdownWidget;
 
 import java.util.Locale;
@@ -99,6 +102,21 @@ public final class ChapterFilterWidgets {
         }).bounds(x, y, width, height).build();
         button.setTooltip(showTooltip(filter.show()));
         return button;
+    }
+
+    /**
+     * Builds the menu text of a chapter. Chapters in different books can share a name, so unless the filter
+     * already shows that book, it is added in gray. It is not part of the chapter's title.
+     *
+     * @param chapter chapter to label
+     * @param filter  filter of the menu, or null when the menu has none
+     * @return row text
+     */
+    public static MutableComponent chapterLabel(ChapterData chapter, ChapterFilter filter) {
+        MutableComponent label = Component.literal(chapter.getName());
+        if (chapter.getBook().isEmpty() || filter != null && filter.book().equalsIgnoreCase(chapter.getBook())) return label;
+
+        return label.append(Component.literal("  " + chapter.getBook().toUpperCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY));
     }
 
     /**

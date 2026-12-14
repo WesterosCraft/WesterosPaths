@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import space.ajcool.westerospaths.books.ChapterFilterWidgets;
 import space.ajcool.westerospaths.WesterosPathsClient;
 import space.ajcool.westerospaths.core.data.config.shared.ChapterData;
 import space.ajcool.westerospaths.core.data.config.shared.PathData;
@@ -163,7 +164,7 @@ public class MarkerLinksEditScreen extends WesterosPathsScreen {
             return Component.literal(chapterId).withStyle(style -> style.withItalic(true).withColor(0x888888));
         }
 
-        return Component.literal(chapter.getName());
+        return ChapterFilterWidgets.chapterLabel(chapter, null);
     }
 
     /**

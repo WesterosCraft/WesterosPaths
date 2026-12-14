@@ -241,7 +241,7 @@ public class PathSelectionScreen extends WesterosPathsScreen {
                 {
                     if (item == null)
                         return Component.translatable("westerospaths.client.configuration.screens.no_chapter");
-                    return Component.literal(item.getName());
+                    return ChapterFilterWidgets.chapterLabel(item, ChapterFilter.PLAYER);
                 })
                 .setSelected(currentChapter)
                 .setOnSelect(this::selectChapter)

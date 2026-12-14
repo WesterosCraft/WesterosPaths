@@ -92,7 +92,7 @@ The pathfinder is an item that allows players to select and follow paths. When u
 <img alt="Pathfinder client UI" align="left" width="280" src="https://github.com/user-attachments/assets/46c50ff2-9468-4bad-ac23-b291f2142336">
 
 - `Book` shows only the paths and chapters of one book
-- `Search` finds chapters on every path by name, id or path name, such as `arya ii`
+- `Search` finds chapters on every path by name, id, book or path name, such as `arya ii` or `agot jon`
 - `All` / `Ready` switches between every chapter and only the chapters that have a start, so can be walked
 - `Select a Path to Follow` dropdown allows selecting a character's path to follow
 - `Select a Chapter` dropdown allows selecting a chapter from the book within the selected path
@@ -170,7 +170,7 @@ The book menu comes from the `books` list in the same file. It starts with the f
 ]
 ```
 
-Chapters saved without a `book` get one on server start when their id or name makes it clear, such as `AGOT: Jon I` or `got_jon_1`.
+Chapters saved without a `book` get one on server start when their id or name makes it clear, such as `got_jon_1` or `AGOT: Jon I`. Names do not need the book in them: the menus add it in gray while no book is selected.
 
 Chapter starts resolve in this order: configured `coordinates` with `dimension`, then a resolvable `warp`, then missing. If a warp exists but the optional warp integration is unavailable or cannot resolve it, editor marker lists report an unresolvable chapter start instead of treating the chapter as unconfigured. When a warp-resolved start marker is found, or a backup finds a flagged chapter-start marker for a warp-backed chapter with no coordinates, WesterosPaths writes the coordinates back to `server.json` and syncs clients so later operations no longer depend on the warp.
 

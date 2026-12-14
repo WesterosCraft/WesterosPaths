@@ -83,6 +83,11 @@ class BooksTest {
         assertEquals("theon", filter.search(config.getPaths(), PathData::getSortedChapters, "acok theon").getFirst().path().getId());
         assertTrue(filter.search(config.getPaths(), PathData::getSortedChapters, " ").isEmpty());
 
+        ChapterData plain = config.getPaths().getFirst().getChapter("got_bran_1");
+        plain.setName("Bran I");
+        assertEquals(List.of(plain), filter.search(config.getPaths(), PathData::getSortedChapters, "agot bran").stream()
+                .map(ChapterFilter.Match::chapter).toList());
+
         filter.setBook("agot");
         assertTrue(filter.search(config.getPaths(), PathData::getSortedChapters, "acok").isEmpty());
     }

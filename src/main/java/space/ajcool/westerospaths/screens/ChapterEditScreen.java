@@ -205,7 +205,7 @@ public class ChapterEditScreen extends WesterosPathsScreen {
                 {
                     if (chapter == null)
                         return Component.translatable("westerospaths.generic.validation.chapter.screens.no_chapter_selected");
-                    return Component.literal(chapter.getName());
+                    return ChapterFilterWidgets.chapterLabel(chapter, ChapterFilter.EDITOR);
                 })
                 .build()
         );

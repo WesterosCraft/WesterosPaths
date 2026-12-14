@@ -109,7 +109,7 @@ public final class ChapterFilter {
     }
 
     /**
-     * Searches every path for chapters whose name, id or path name contains all the typed words.
+     * Searches every path for chapters whose name, id, book id or path name contains all the typed words.
      * The book and start point rules still apply.
      *
      * @param paths      paths to search
@@ -126,7 +126,7 @@ public final class ChapterFilter {
             for (ChapterData chapter : chaptersOf.apply(path)) {
                 if (!matches(chapter)) continue;
 
-                String text = (chapter.getName() + ' ' + chapter.getId() + ' ' + path.getName()).toLowerCase(Locale.ROOT);
+                String text = (chapter.getName() + ' ' + chapter.getId() + ' ' + chapter.getBook() + ' ' + path.getName()).toLowerCase(Locale.ROOT);
                 boolean all = true;
                 for (String word : words) {
                     all &= text.contains(word);

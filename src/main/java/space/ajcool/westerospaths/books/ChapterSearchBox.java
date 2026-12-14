@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 import space.ajcool.westerospaths.core.Client;
@@ -199,7 +200,7 @@ public class ChapterSearchBox extends EditBox {
                     : row == 0 ? GuiTextures.SliceCap.TOP
                     : row == rows() - 1 ? GuiTextures.SliceCap.BOTTOM : GuiTextures.SliceCap.MIDDLE;
             GuiTextures.drawPanelSegment(context, listLeft(), y, listWidth, getHeight(), state, cap);
-            context.drawString(font, font.plainSubstrByWidth(label(match), listWidth - 8), listLeft() + 4,
+            context.drawString(font, Language.getInstance().getVisualOrder(font.substrByWidth(label(match), listWidth - 8)), listLeft() + 4,
                     y + (getHeight() - font.lineHeight) / 2, 0xFF000000 | match.path().getPrimaryColor().asHex());
         }
         pose.popPose();
@@ -211,8 +212,9 @@ public class ChapterSearchBox extends EditBox {
      * @param match result to label
      * @return row text
      */
-    private static String label(ChapterFilter.Match match) {
-        String name = match.chapter().getName();
-        return match.chapter().getBook().isEmpty() ? name + " - " + match.path().getName() : name;
+    private static Component label(ChapterFilter.Match match) {
+        return match.chapter().getBook().isEmpty()
+                ? Component.literal(match.chapter().getName() + " - " + match.path().getName())
+                : ChapterFilterWidgets.chapterLabel(match.chapter(), null);
     }
 }

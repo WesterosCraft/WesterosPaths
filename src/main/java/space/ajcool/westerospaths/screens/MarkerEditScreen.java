@@ -748,7 +748,7 @@ public class MarkerEditScreen extends WesterosPathsScreen {
 
         if (!linkedConfiguredChapters.isEmpty()) {
             return linkedConfiguredChapters.stream()
-                    .min(Comparator.comparing(ChapterData::getName, String.CASE_INSENSITIVE_ORDER))
+                    .min(Comparator.comparingInt(ChapterData::getIndex))
                     .map(ChapterData::getId)
                     .orElse(linkedConfiguredChapters.getFirst().getId());
         }
@@ -816,7 +816,7 @@ public class MarkerEditScreen extends WesterosPathsScreen {
                 {
                     if (item == null)
                         return Component.translatable("westerospaths.client.marker.configuration.screens.no_chapter");
-                    MutableComponent label = Component.literal(item.getName());
+                    MutableComponent label = ChapterFilterWidgets.chapterLabel(item, ChapterFilter.EDITOR);
 
                     if (linkTracker.isPathAndChapterLinked(selectedPathId, item.getId())) label.append(" •");
 
