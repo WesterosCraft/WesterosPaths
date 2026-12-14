@@ -16,6 +16,12 @@ import space.ajcool.westerospaths.core.consumers.networking.IPacket;
 public record PathDataSyncPacket(String json) implements IPacket {
 
     /**
+     * Longest path list that can be sent, in characters. Minecraft's default of 32,767 is too short for
+     * hundreds of chapters, and players could not join once the list passed it.
+     */
+    public static final int MAX_JSON_LENGTH = 1_000_000;
+
+    /**
      * Network channel used for server-pushed path data synchronization.
      */
     public static final ResourceLocation CHANNEL = ModConstants.modId("path_data_sync");
@@ -32,7 +38,7 @@ public record PathDataSyncPacket(String json) implements IPacket {
      * @return decoded path data sync packet
      */
     public static PathDataSyncPacket read(FriendlyByteBuf buf) {
-        return new PathDataSyncPacket(buf.readUtf());
+        return new PathDataSyncPacket(buf.readUtf(MAX_JSON_LENGTH));
     }
 
     /**
@@ -53,7 +59,7 @@ public record PathDataSyncPacket(String json) implements IPacket {
     @Override
     public FriendlyByteBuf build() {
         FriendlyByteBuf buf = PacketByteBufs.create();
-        buf.writeUtf(json);
+        buf.writeUtf(json, MAX_JSON_LENGTH);
         return buf;
     }
 }

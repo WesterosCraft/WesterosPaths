@@ -55,6 +55,10 @@ class PacketRoundTripTest {
         assertRoundTrip(new PathMarkerUpdateResponsePacket(PathMarkerUpdateStatus.OK, 99L), PathMarkerUpdateResponsePacket::read);
         assertRoundTrip(new EmptyPacket(), EmptyPacket::read);
 
+        String longList = "x".repeat(200_000);
+        assertRoundTrip(new PathDataResponsePacket(longList), PathDataResponsePacket::read);
+        assertRoundTrip(new PathDataSyncPacket(longList), PathDataSyncPacket::read);
+
         assertRoundTrip(new ChapterDeletePacket("frodo", "shire"), ChapterDeletePacket::read);
         assertRoundTrip(new ChapterPathMarkersPacket("frodo", "shire", 123L), ChapterPathMarkersPacket::read);
         assertRoundTrip(new ChapterPlayerTeleportPacket("frodo", "shire"), ChapterPlayerTeleportPacket::read);

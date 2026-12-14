@@ -159,6 +159,7 @@ public class WesterosPathsClient implements ClientModInitializer {
             }
 
             FocusController.setHeld(FOCUS_KEY.isDown());
+            PathMarkerBlock.useKeyHeld = client.options.keyUse.isDown();
 
             if (callingForTeleport && Minecraft.getInstance().player != null) {
                 String currentSelectedChapterId = WesterosPathsClient.CONFIG.getCurrentChapterId() != null ? WesterosPathsClient.CONFIG.getCurrentChapterId() : "";

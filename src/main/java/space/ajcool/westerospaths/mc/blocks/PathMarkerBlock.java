@@ -51,6 +51,12 @@ public class PathMarkerBlock extends BaseEntityBlock {
     public static BlockPos selectedBlockPosition = null;
 
     /**
+     * Whether the use key was already down when the last client tick ended. Minecraft repeats the use action while
+     * the key is held, and without this a held click would count as a second click and remove the marker's target.
+     */
+    public static boolean useKeyHeld = false;
+
+    /**
      * Constructs a PathMarkerBlock with the given Minecraft block properties.
      *
      * @param properties the block settings (non-opaque, no collision, indestructible, etc.)
@@ -87,7 +93,7 @@ public class PathMarkerBlock extends BaseEntityBlock {
         if (selectedBlockEntity == null) return InteractionResult.PASS;
         if (!player.isHolding(ModItems.PATH_MARKER) || !(selectedBlockEntity instanceof PathMarkerBlockEntity pathMarkerBlockEntity))
             return InteractionResult.PASS;
-        if (!level.isClientSide()) return InteractionResult.CONSUME;
+        if (!level.isClientSide() || useKeyHeld) return InteractionResult.CONSUME;
 
         if (PermissionHelper.hasEditPermission(player)) {
             this.validateOnUse(level, blockPos, pathMarkerBlockEntity, player);

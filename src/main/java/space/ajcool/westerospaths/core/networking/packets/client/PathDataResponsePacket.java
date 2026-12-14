@@ -41,7 +41,7 @@ public record PathDataResponsePacket(UUID requestId,
 
     public static PathDataResponsePacket read(FriendlyByteBuf buf) {
         final UUID requestId = buf.readUUID();
-        final String json = buf.readUtf();
+        final String json = buf.readUtf(PathDataSyncPacket.MAX_JSON_LENGTH);
         return new PathDataResponsePacket(requestId, json);
     }
 
@@ -70,7 +70,7 @@ public record PathDataResponsePacket(UUID requestId,
     public FriendlyByteBuf build() {
         FriendlyByteBuf buf = PacketByteBufs.create();
         buf.writeUUID(requestId);
-        buf.writeUtf(json);
+        buf.writeUtf(json, PathDataSyncPacket.MAX_JSON_LENGTH);
         return buf;
     }
 }
