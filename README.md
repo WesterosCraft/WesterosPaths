@@ -1,9 +1,11 @@
 > *This project is a fork of [ArdaPaths](https://github.com/ArdaCraft/ArdaPaths) by Ajcool & Paul, originally developed for [ArdaCraft](https://www.ardacraft.me).*
 
 # WesterosPaths
-***Customize and reveal guiding paths for players to follow in the world.***
+Animated story trails that guide players through the [WesterosCraft](https://westeroscraft.com/) map.
 
-WesterosPaths is a Fabric mod designed to immerse players in a world by allowing configurable paths to show animated trails. It is configured for use on WesterosCraft and their recreation of Westeros.
+- Download: [Modrinth](https://modrinth.com/mod/westeros-paths)
+- Player guide: [westeroscraft.com/docs/modpack/westerospaths](https://westeroscraft.com/docs/modpack/westerospaths)
+- Agent and contributor notes: [AGENTS.md](AGENTS.md)
 
 ## Blocks and Items
 
@@ -28,14 +30,14 @@ The configuration screen allows editing of the marker properties. By default the
 
 <img align="left" width="280" src="https://github.com/user-attachments/assets/90e8b6a0-28f9-46ca-9170-7625fca536c2">
 
-- `Chapter Start` indicate if this marker is the start of the chapter.
-- `Show title on trail` indicate if the chapter title should be displayed on the trail when the chapter becomes active.
-- `Proximity messaage` the message displayed to players when they are within range of the marker
+- `Chapter Start` indicates whether this marker is the start of the chapter.
+- `Show title on trail` indicates whether the chapter title should be displayed on the trail when the chapter becomes active.
+- `Proximity message` the message displayed to players when they are within range of the marker
 - `Activation range` the range (in blocks) at which the proximity message is displayed
 - `R Speed` the speed at which the message is displayed to the player (lower is faster)
 - `F Delay` Base delay (in ms) applied before any text fading begins. This value ensures a minimum fade delay regardless of the text length.
 - `F Factor` Additional delay applied per character. Longer text results in a longer total fade delay.
-- `Opacity` the minimum opacity of the text before the message disappear completely
+- `Opacity` the minimum opacity of the text before the message disappears completely
 
 
 #### Marker links screen
@@ -51,8 +53,8 @@ Accessed through the marker configuration screen by clicking the `Edit Chapters`
 - `id` a unique identifier for the chapter
 - `name` the name of the chapter. Will be displayed on chapter changed on a trail when using the Pathfinder if the user enabled the chapter titles display
 - `date` the date associated with this message / event (display purposes only)
-- `index` the index of the chapter : this will determine its position in the chapter selection dropdowns and is used in dertermining which chapter to switch to when changing chapters.
-- `warp` the warp location for this chapter (this fuctionnality uses HuskHomes warp command). This is the teleport location when the user clicks `Return to Chapter Start` on his pathfinder. Acceptable values for this field are either a warp location or a set of coordinates (x y z) such as `-56 16 12`
+- `index` the index of the chapter : this will determine its position in the chapter selection dropdowns and is used in determining which chapter to switch to when changing chapters.
+- `warp` the warp location for this chapter (this functionality uses HuskHomes warp command). This is the teleport location when the user clicks `Return to Chapter Start` on their Pathfinder. Acceptable values for this field are either a warp location or a set of coordinates (x y z) such as `-56 16 12`
 - `book` the book this chapter belongs to (e.g. `agot`, `acok`, `asos`, `affc`, `adwd`). This allows a single path to contain chapters from multiple books. The Pathfinder's book filter uses this field to show only relevant paths and chapters.
 
 <br/><br/><br/>
