@@ -241,7 +241,7 @@
   "westerospaths.client.chapter.configuration.screens.marker.links.edit_marker_links": "Edit Marker Links",
   "westerospaths.client.chapter.configuration.screens.marker.links.no_linked_data": "No linked chapters or paths.",
   "westerospaths.client.chapter.configuration.screens.marker.links.unlink": "Unlink",
-  "westerospaths.client.books.search": "Search chapters",
+  "westerospaths.client.books.search": "Search...",
   "westerospaths.client.books.book": "Book",
   "westerospaths.client.books.all": "All books",
   "westerospaths.client.books.all_short": "All",

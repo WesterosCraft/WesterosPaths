@@ -1,11 +1,18 @@
-# ArdaPaths
-***Customize and reveal guiding paths for players to follow in the world.***
+# WesterosPaths
+Animated story trails that guide players through the [WesterosCraft](https://westeroscraft.com/) map.
 
-ArdaPaths is a Fabric mod designed to immerse players in a world by allowing configurable paths to show animated trails.
+> WesterosPaths is based on [ArdaPaths](https://github.com/ArdaCraft/ArdaPaths) by Ajcool & Paul for [ArdaCraft](https://www.ardacraft.me), used with permission and under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Version 2.0 was rebuilt from ArdaPaths 1.5.2 with changes for WesterosCraft.
 
-The mod is initially configured for use on ArdaCraft and with their recreation of Middle-earth. With ArdaPaths, players can embark on their own journey through Middle-earth like never before, tracing the iconic paths of beloved characters from the Lord of the Rings series.
+- Download: [Modrinth](https://modrinth.com/mod/westeros-paths)
+- Player guide: [westeroscraft.com/docs/modpack/westerospaths](https://westeroscraft.com/docs/modpack/westerospaths)
+- Agent and contributor notes: [AGENTS.md](AGENTS.md)
 
-Whether it's Frodo's perilous trek to Mount Doom or Aragorn's valiant march to reclaim his throne, each path can be meticulously plotted using the features in this mod.
+## What WesterosPaths adds to ArdaPaths
+
+- Every chapter has a book, and the Pathfinder, marker editor and chapter editor share one filter: book, path, search, and whether a chapter is ready to walk.
+- The path list sent to players can be 1,000,000 characters instead of 32,767, so hundreds of chapters fit.
+- Holding right-click on a marker no longer counts as extra clicks, which used to delete the saved link.
+- The default paths, dates and calendar are for Westeros.
 
 ## Blocks and Items
 
@@ -62,6 +69,7 @@ Accessed through the marker configuration screen by clicking the `Edit Chapters`
 - `name` the name of the chapter. Will be displayed on chapter changed on a trail when using the Pathfinder if the user enabled the chapter titles display
 - `date` the date associated with this message / event (display purposes only)
 - `index` the index of the chapter : this will determine its position in the chapter selection dropdowns and is used in dertermining which chapter to switch to when changing chapters.
+- `book` the book the chapter belongs to. With a book filter active, new chapters get that book and the index after its last chapter.
 - `warp` the optional HuskHomes warp name for this chapter. Warp names stay separate from coordinates.
 - `Coordinates` the optional `x`, `y`, and `z` chapter-start position. Coordinates are preferred over warp resolution when returning to a chapter start.
 - `Dimension` the dimension identifier for the coordinates, such as `minecraft:overworld`. It is required when coordinates are set and is saved together with them.
@@ -70,6 +78,7 @@ Accessed through the marker configuration screen by clicking the `Edit Chapters`
 
 ##### Notes
 
+- On a 1080p screen, use GUI scale 3 or lower for the marker and chapter editors. They are too tall for scale 4.
 - A new Chapter can be added by clicking the `+` next to the chapter selection dropdown
 - The current chapter can be deleted by clicking the `-` next to the chapter selection dropdown (note, the default chapter for a given path _cannot be deleted_)
 - The current **Path colors** can be adjusted, all colors are expected to be hex color values (ie: #eab113). The path colors define the trail, the chapters dropdown and the title colors.
@@ -82,6 +91,9 @@ The pathfinder is an item that allows players to select and follow paths. When u
 
 <img alt="Pathfinder client UI" align="left" width="280" src="https://github.com/user-attachments/assets/46c50ff2-9468-4bad-ac23-b291f2142336">
 
+- `Book` shows only the paths and chapters of one book
+- `Search` finds chapters on every path by name, id or path name, such as `arya ii`
+- `All` / `Ready` switches between every chapter and only the chapters that have a start, so can be walked
 - `Select a Path to Follow` dropdown allows selecting a character's path to follow
 - `Select a Chapter` dropdown allows selecting a chapter from the book within the selected path
 - `Return to Path` teleports the player to the last visited path marker for the selected chapter
@@ -94,16 +106,18 @@ The pathfinder is an item that allows players to select and follow paths. When u
 - `Light radius` - Default **14** - adjusts the held Pathfinder's shader-provided light radius from `0` (off) to `30`. Requires Iris and a shader pack that supports held-item lighting.
 - `Show trail waypoints` - Default **Off** - toggles waypoint markers for the next trail node
 - `Dynamic environmental effects` - Default **Off** - allows trail markers to change the time of day and the weather as you follow a path. Requires the client-side [DaylightChangerStruggle](https://github.com/JuggleStruggle/DaylightChangerStruggle) mod for time changes and the client-side [Weather Changer](https://github.com/Lucaslah/WeatherChanger) mod for weather changes - this option is hidden from the Pathfinder screen when neither is installed, and each effect is skipped when its mod is missing. Leaving the trail, disconnecting, changing dimensions, or turning this option off restores server-controlled weather.
-- `baseline_date` (config file only) - Default **04/09/3006 12:00** - anchors the current world time to an Arda date before the first timed marker takes over, so dynamic environmental effects begin from the expected date frame.
+- `baseline_date` (config file only) - Default **04/09/298 12:00** - anchors the current world time to a Westeros date before the first timed marker takes over, so dynamic environmental effects begin from the expected date frame.
 - `pathfinder_light_radius` (config file only) - Default **14** - sets the light radius supplied to shaders while the Pathfinder is held. Use `0` to disable it or a value up to `30`; out-of-range values are clamped. Requires Iris and a shader pack that supports held-item lighting.
 
 While holding the Pathfinder near a marker with `Look At` coordinates, an eye prompt appears above the hotbar. Hold the Focus key, `Left Alt` by default, to ease the camera onto the authored point and keep it there; release the key to ease back to the view you had when you pressed it. When auto-walk is active and no nearby look-at target is available, pressing Focus immediately recentres the camera onto the trail instead of waiting for the normal idle delay.
 
 ## Path Configuration
 
-By default, ArdaPaths is configured for use on the ArdaCraft server with four built-in paths of characters from the LOTR series.
+By default, WesterosPaths is configured for use on the WesterosCraft server with built-in paths of characters from the ASOIAF series.
 
-New paths can be added to the `arda-paths/server.json` file with the following format. Set `hideDefault` to `true` on a path when its `default` chapter should stay editable but not appear in the Pathfinder chapter dropdown:
+Editing paths needs the LuckPerms permission `westerospaths.edit`.
+
+New paths can be added to the `config/westeros-paths/server.json` file with the following format. Set `hideDefault` to `true` on a path when its `default` chapter should stay editable but not appear in the Pathfinder chapter dropdown:
 
 ```json
 {
@@ -132,6 +146,7 @@ New paths can be added to the `arda-paths/server.json` file with the following f
                     "id": "default",
                     "name": "Default",
                     "index": 0,
+                    "book": "agot",
                     "warp": "warpLocation",
                     "coordinates": {
                         "x": -56,
@@ -146,13 +161,24 @@ New paths can be added to the `arda-paths/server.json` file with the following f
 }
 ```
 
-Chapter starts resolve in this order: configured `coordinates` with `dimension`, then a resolvable `warp`, then missing. If a warp exists but the optional warp integration is unavailable or cannot resolve it, editor marker lists report an unresolvable chapter start instead of treating the chapter as unconfigured. When a warp-resolved start marker is found, or a backup finds a flagged chapter-start marker for a warp-backed chapter with no coordinates, ArdaPaths writes the coordinates back to `server.json` and syncs clients so later operations no longer depend on the warp.
+The book menu comes from the `books` list in the same file. It starts with the five published books, and more can be added:
+
+```json
+"books": [
+    { "id": "agot", "name": "A Game of Thrones" },
+    { "id": "acok", "name": "A Clash of Kings" }
+]
+```
+
+Chapters saved without a `book` get one on server start when their id or name makes it clear, such as `AGOT: Jon I` or `got_jon_1`.
+
+Chapter starts resolve in this order: configured `coordinates` with `dimension`, then a resolvable `warp`, then missing. If a warp exists but the optional warp integration is unavailable or cannot resolve it, editor marker lists report an unresolvable chapter start instead of treating the chapter as unconfigured. When a warp-resolved start marker is found, or a backup finds a flagged chapter-start marker for a warp-backed chapter with no coordinates, WesterosPaths writes the coordinates back to `server.json` and syncs clients so later operations no longer depend on the warp.
 
 ## Credits
 
 ***Credit to Monsterfish_ for the pathfinder texture.***
 
-***Credit to Ajcool & Paul for developing the mod.***
+***Credit to Ajcool & Paul for developing [ArdaPaths](https://github.com/ArdaCraft/ArdaPaths), the mod this one is based on.***
  
  
  

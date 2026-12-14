@@ -121,7 +121,7 @@ public class ChapterEditScreen extends WesterosPathsScreen {
         );
 
         PathData selectedPath = editingPathId == null ? WesterosPathsClient.CONFIG.getSelectedPath() : WesterosPathsClient.CONFIG.getPath(editingPathId);
-        y += 40;
+        y += 34;
         this.addRenderableWidget(ChapterFilterWidgets.bookFilter(ChapterFilter.EDITOR, centerX - 140, y, 56, 20, true, this::onFilterChanged));
         this.addRenderableWidget(ChapterFilterWidgets.showButton(ChapterFilter.EDITOR, centerX + 120, y, 20, 20, true, this::onFilterChanged));
         pathDropdown = this.addRenderableWidget(DropdownWidget.<PathData>create()
@@ -170,7 +170,7 @@ public class ChapterEditScreen extends WesterosPathsScreen {
 
         this.addCheckboxRow(CheckboxRow.create()
                 .setX(centerX - 140)
-                .setY(y += 30)
+                .setY(y += 25)
                 .setWidth(280)
                 .setHeight(20)
                 .setText(Component.translatable("westerospaths.client.chapter.configuration.screens.hide_default_chapter"))
@@ -188,7 +188,7 @@ public class ChapterEditScreen extends WesterosPathsScreen {
 
         List<ChapterData> chapters = sortedChapters(selectedPath);
 
-        y += 35;
+        y += 33;
         this.addRenderableWidget(new ChapterSearchBox(centerX + 12, y, 86, 20, 180,
                 text -> ChapterFilter.EDITOR.search(WesterosPathsClient.CONFIG.getPaths(), PathData::getSortedChapters, text),
                 match -> {
@@ -211,7 +211,7 @@ public class ChapterEditScreen extends WesterosPathsScreen {
         );
         int addButtonY = y;
 
-        addRowLabel(y += 40, "westerospaths.client.chapter.configuration.screens.label.id");
+        addRowLabel(y += 30, "westerospaths.client.chapter.configuration.screens.label.id");
         idInput = this.addRenderableWidget(InputBoxWidget.create()
                 .setX(centerX - 75)
                 .setY(y)
@@ -240,7 +240,7 @@ public class ChapterEditScreen extends WesterosPathsScreen {
                 .build()
         );
 
-        addRowLabel(y += 30, "westerospaths.client.chapter.configuration.screens.label.name");
+        addRowLabel(y += 28, "westerospaths.client.chapter.configuration.screens.label.name");
         nameInput = this.addRenderableWidget(InputBoxWidget.create()
                 .setX(centerX - 75)
                 .setY(y)
@@ -251,7 +251,7 @@ public class ChapterEditScreen extends WesterosPathsScreen {
                 .build()
         );
 
-        addRowLabel(y += 30, "westerospaths.client.chapter.configuration.screens.label.index");
+        addRowLabel(y += 28, "westerospaths.client.chapter.configuration.screens.label.index");
         bookDropdown = this.addRenderableWidget(ChapterFilterWidgets.bookMenu(centerX - 23, y, 98, 20, Component.empty(),
                 Component.translatable("westerospaths.client.books.none"), false, "", ignored -> {
                 }));
@@ -275,7 +275,7 @@ public class ChapterEditScreen extends WesterosPathsScreen {
         indexInput.setTooltip(Tooltip.create(Component.translatable(
                 "westerospaths.client.chapter.configuration.screens.index_shift_tooltip")));
 
-        addRowLabel(y += 30, "westerospaths.client.chapter.configuration.screens.label.warp");
+        addRowLabel(y += 28, "westerospaths.client.chapter.configuration.screens.label.warp");
         warpInput = this.addRenderableWidget(InputBoxWidget.create()
                 .setX(centerX - 75)
                 .setY(y)
@@ -292,12 +292,12 @@ public class ChapterEditScreen extends WesterosPathsScreen {
                 .build()
         );
 
-        addRowLabel(y += 30, "westerospaths.client.chapter.configuration.screens.coordinates");
+        addRowLabel(y += 28, "westerospaths.client.chapter.configuration.screens.coordinates");
         coordXInput = this.addRenderableWidget(buildCoordinateInput(centerX - 75, y, "westerospaths.client.chapter.configuration.screens.coordinate_x"));
         coordYInput = this.addRenderableWidget(buildCoordinateInput(centerX - 23, y, "westerospaths.client.chapter.configuration.screens.coordinate_y"));
         coordZInput = this.addRenderableWidget(buildCoordinateInput(centerX + 29, y, "westerospaths.client.chapter.configuration.screens.coordinate_z"));
 
-        addRowLabel(y += 30, "westerospaths.client.chapter.configuration.screens.dimension");
+        addRowLabel(y += 28, "westerospaths.client.chapter.configuration.screens.dimension");
         dimensionInput = this.addRenderableWidget(new SuggestionInputWidget(
                 centerX - 75,
                 y,
@@ -340,7 +340,7 @@ public class ChapterEditScreen extends WesterosPathsScreen {
                             resetFields();
                             creatingNew = false;
                         })
-                .pos(centerX - 152, y += 40)
+                .pos(centerX - 152, y += 28)
                 .size(150, 20)
                 .build()
         );

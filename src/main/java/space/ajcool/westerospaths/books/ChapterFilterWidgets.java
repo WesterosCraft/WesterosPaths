@@ -121,7 +121,7 @@ public final class ChapterFilterWidgets {
     private static Component showLabel(ChapterFilter.Show show, boolean narrow) {
         if (!narrow) return Component.translatable(key(show));
         return Component.literal(switch (show) {
-            case ALL -> "*";
+            case ALL -> "All";
             case READY -> "✔";
             case NOT_READY -> "✘";
         });

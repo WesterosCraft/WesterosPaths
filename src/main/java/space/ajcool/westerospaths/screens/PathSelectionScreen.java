@@ -67,6 +67,9 @@ public class PathSelectionScreen extends WesterosPathsScreen {
      */
     private static final int FILTER_SPACING = 12;
 
+    /** Screens lower than this, in GUI pixels, get tighter rows so the whole menu fits. */
+    private static final int COMPACT_SCREEN_HEIGHT = 330;
+
     /** Multiplier applied to proximity message display speed. */
 
     private final double proximityTextSpeedMultiplier;
@@ -140,9 +143,9 @@ public class PathSelectionScreen extends WesterosPathsScreen {
         String currentPathName = currentPath != null ? currentPath.getName() : Component.translatable("westerospaths.client.configuration.screens.generic_path").toString();
 
         this.addRenderableWidget(TextWidget.create()
-                .setX(center - 75)
+                .setX(center - 160)
                 .setY(y)
-                .setWidth(150)
+                .setWidth(320)
                 .setHeight(20)
                 .setMessage(Component.literal(Component.translatable("westerospaths.client.configuration.screens.path_selection.current_path_chapter", currentChapterName).getString())
                         .append(Component.literal(Component.translatable(currentPathName).getString())
@@ -151,10 +154,11 @@ public class PathSelectionScreen extends WesterosPathsScreen {
         );
 
         var horizontalHalfCenterGap = COLUMNS_SPACING / 2;
-        var uiElementVerticalGap = UI_ELEMENT_HEIGHT + UI_ELEMENT_SPACING;
+        boolean compact = height < COMPACT_SCREEN_HEIGHT;
+        var uiElementVerticalGap = UI_ELEMENT_HEIGHT + (compact ? 2 : UI_ELEMENT_SPACING);
 
         int left = center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap;
-        y += uiElementVerticalGap + TITLE_SPACING;
+        y += uiElementVerticalGap + (compact ? 4 : TITLE_SPACING);
         this.addRenderableWidget(ChapterFilterWidgets.bookFilter(ChapterFilter.PLAYER, left, y, UI_ELEMENT_WIDTH, UI_ELEMENT_HEIGHT, false, this::rebuildWidgets));
         this.addRenderableWidget(new ChapterSearchBox(center + horizontalHalfCenterGap, y, UI_ELEMENT_WIDTH - 72, UI_ELEMENT_HEIGHT, UI_ELEMENT_WIDTH - 72 + 100,
                 text -> ChapterFilter.PLAYER.search(WesterosPathsClient.CONFIG.getPaths(), PathData::getVisibleChapters, text),
@@ -168,7 +172,7 @@ public class PathSelectionScreen extends WesterosPathsScreen {
 
         // Horizontal Gap
 
-        this.addCheckboxRow(initializeProximityTextToggle(center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap, y += uiElementVerticalGap + UI_SEPARATOR_SPACING));
+        this.addCheckboxRow(initializeProximityTextToggle(center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap, y += uiElementVerticalGap + (compact ? 4 : UI_SEPARATOR_SPACING)));
         proximityTextSpeedSlider = this.addRenderableWidget(initializeProximityTextSpeedMultiplierSlider(center + horizontalHalfCenterGap, y));
         this.addCheckboxRow(initializeChapterTitleDisplayToggle(center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap, y += uiElementVerticalGap));
         titleDisplaySpeedSlider = this.addRenderableWidget(initializeTitleDisplaySpeedSlider(center + horizontalHalfCenterGap, y));
@@ -178,12 +182,12 @@ public class PathSelectionScreen extends WesterosPathsScreen {
         this.addRenderableWidget(initializeAutoWalkSpeedSlider(center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap, y += uiElementVerticalGap));
         this.addRenderableWidget(initializeLightRadiusSlider(center + horizontalHalfCenterGap, y));
         this.addCheckboxRow(initializeShowTrailWaypointsToggle(center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap, y += uiElementVerticalGap));
+        this.addCheckboxRow(initializeHideInterfaceToggle(center + horizontalHalfCenterGap, y));
 
         if (Weathers.isAvailable() || DaylightCycles.isAvailable()) {
             this.addCheckboxRow(initializeDynamicEnvironmentToggle(center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap, y += uiElementVerticalGap));
         }
 
-        this.addCheckboxRow(initializeHideInterfaceToggle(center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap, y += uiElementVerticalGap));
         this.addRenderableWidget(initializeJournalButton(center - (UI_ELEMENT_WIDTH / 2), y + uiElementVerticalGap));
 
         ScreenLayout.centerVertically(this);
@@ -405,7 +409,7 @@ public class PathSelectionScreen extends WesterosPathsScreen {
         return CheckboxRow.create()
                 .setX(x)
                 .setY(y)
-                .setWidth(UI_ELEMENT_WIDTH * 2 + COLUMNS_SPACING)
+                .setWidth(UI_ELEMENT_WIDTH)
                 .setHeight(UI_ELEMENT_HEIGHT)
                 .setText(Component.translatable("westerospaths.client.configuration.screens.hide_interface"))
                 .setChecked(hideInterface)
@@ -606,7 +610,7 @@ public class PathSelectionScreen extends WesterosPathsScreen {
         return CheckboxRow.create()
                 .setX(x)
                 .setY(y)
-                .setWidth(UI_ELEMENT_WIDTH * 2 + COLUMNS_SPACING)
+                .setWidth(UI_ELEMENT_WIDTH)
                 .setHeight(UI_ELEMENT_HEIGHT)
                 .setText(Component.translatable("westerospaths.client.configuration.screens.trail_waypoints"))
                 .setChecked(showTrailWaypoints)

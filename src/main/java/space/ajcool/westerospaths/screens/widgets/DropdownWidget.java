@@ -358,7 +358,7 @@ public class DropdownWidget<T> extends AbstractWidget {
      * @param selected the selected option, or null when no option is selected
      */
     public void setSelected(@Nullable T selected) {
-        if (!options.contains(selected)) {
+        if (selected == null || !options.contains(selected)) {
             this.selected = null;
         } else {
             this.selected = selected;
