@@ -58,8 +58,8 @@ is CC BY 4.0: keep the credit and the link in README.md and fabric.mod.json.
 
 - Release branch is `fabric-1.21.1` of github.com/WesterosCraft/WesterosPaths
   (`origin`). Ask Jacob before pushing.
-- Bump the version on every change, dependency bumps included. Never reuse a
-  released version.
+- Bump the version only when a build is ready to upload to Modrinth, not on
+  every change. Never reuse a released version.
 - Build with Java 21: `gradlew build` runs the tests and checkstyle.
 - Test on a local dev server and look at the screens in a client before any
   release. Marker block entities and `server.json` hold live path data: keep
