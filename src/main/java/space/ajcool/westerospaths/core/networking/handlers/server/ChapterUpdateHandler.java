@@ -59,6 +59,7 @@ public class ChapterUpdateHandler extends ServerPacketHandler<ChapterUpdatePacke
         final int chapterIndex = packet.chapterIndex();
         final NormalizedWarp normalized = normalizeWarp(packet.warp(), packet.coordinates());
         final ChapterData chapterData = new ChapterData(chapterId, chapterName, chapterIndex, normalized.warp());
+        chapterData.setBook(packet.book());
         ChapterData existingChapter = pathData.getChapter(chapterId);
         if (normalized.coordinates() != null) {
             if (!isValidSubmittedDimension(packet.dimension())) {

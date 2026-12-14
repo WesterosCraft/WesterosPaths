@@ -5,6 +5,7 @@ import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import space.ajcool.westerospaths.books.BookData;
 import space.ajcool.westerospaths.core.data.WarpTarget;
 import space.ajcool.westerospaths.core.data.config.shared.ChapterData;
 import space.ajcool.westerospaths.core.data.config.shared.PathData;
@@ -27,6 +28,41 @@ public class ServerConfig {
     @Getter
     @SerializedName("paths")
     private final List<PathData> paths = new ArrayList<>();
+
+    /**
+     * Books that chapters can belong to, in reading order.
+     */
+    @SerializedName("books")
+    private List<BookData> books;
+
+    /**
+     * Returns the books that chapters can belong to.
+     *
+     * @return books in reading order
+     */
+    public List<BookData> getBooks() {
+        return books == null ? BookData.DEFAULTS : books;
+    }
+
+    /**
+     * Writes the default books into a config that has no list.
+     *
+     * @return true when the list was added
+     */
+    public boolean addDefaultBooks() {
+        if (books != null) return false;
+        books = new ArrayList<>(BookData.DEFAULTS);
+        return true;
+    }
+
+    /**
+     * Replaces the book list.
+     *
+     * @param books books in reading order
+     */
+    public void setBooks(List<BookData> books) {
+        this.books = new ArrayList<>(books);
+    }
 
     /**
      * Get a path by its ID.

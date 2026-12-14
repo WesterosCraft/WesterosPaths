@@ -52,7 +52,7 @@ public final class ChapterStepper {
                 .size(BUTTON_WIDTH, height)
                 .tooltip(Tooltip.create(Component.translatable("westerospaths.client.chapter_selector.next")))
                 .build();
-        next.active = selectedIndex >= 0 && selectedIndex < chapters.size() - 1;
+        next.active = selectedIndex < chapters.size() - 1;
 
         widgetAdder.accept(previous);
         widgetAdder.accept(dropdown);

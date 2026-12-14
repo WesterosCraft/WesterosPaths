@@ -54,6 +54,13 @@ public class ChapterData {
     private String dimension;
 
     /**
+     * Id of the book this chapter belongs to, an empty string for none, or null when it was never set.
+     */
+    @Setter
+    @SerializedName("book")
+    private String book;
+
+    /**
      * Constructs a ChapterData without a warp destination.
      *
      * @param id    the unique identifier for this chapter
@@ -107,5 +114,32 @@ public class ChapterData {
      */
     public String getDimension() {
         return dimension == null || dimension.isBlank() ? "minecraft:overworld" : dimension;
+    }
+
+    /**
+     * Returns the id of the book this chapter belongs to.
+     *
+     * @return book id, or an empty string for none
+     */
+    public String getBook() {
+        return book == null ? "" : book;
+    }
+
+    /**
+     * Checks whether a book, or "no book", was ever saved for this chapter.
+     *
+     * @return false for chapters from lists made before books existed
+     */
+    public boolean hasBookField() {
+        return book != null;
+    }
+
+    /**
+     * Checks whether players can be taken to the start of this chapter.
+     *
+     * @return true when it has start coordinates or a warp
+     */
+    public boolean hasStart() {
+        return coordinates != null || (warp != null && !warp.isBlank());
     }
 }

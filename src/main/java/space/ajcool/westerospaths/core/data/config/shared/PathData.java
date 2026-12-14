@@ -124,6 +124,15 @@ public class PathData {
     }
 
     /**
+     * @return every chapter sorted by index, for the editors
+     */
+    public List<ChapterData> getSortedChapters() {
+        return chapters.values().stream()
+                .sorted(Comparator.comparingInt(ChapterData::getIndex).thenComparing(ChapterData::getId))
+                .toList();
+    }
+
+    /**
      * @return chapters sorted by index, excluding the default chapter when this path hides it from players
      */
     public List<ChapterData> getVisibleChapters() {

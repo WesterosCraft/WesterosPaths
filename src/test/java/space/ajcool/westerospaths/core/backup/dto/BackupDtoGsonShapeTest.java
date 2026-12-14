@@ -52,7 +52,7 @@ class BackupDtoGsonShapeTest {
                 "Frodo's Path",
                 new PathColorDto(new int[]{255, 215, 0}, new int[]{230, 194, 0}, new int[]{255, 227, 77}),
                 true,
-                List.of(new PathChapterDto("shire", "The Shire", 1, "bag-end", new PositionData(1, 2, 3), "minecraft:overworld", List.of())),
+                List.of(new PathChapterDto("shire", "The Shire", 1, "bag-end", new PositionData(1, 2, 3), "minecraft:overworld", List.of(), "agot")),
                 new PathDiagnosticsDto(List.of(1L), List.of(2L), List.of(List.of(3L, 4L)), Map.of("shire", List.of(5L)))
         );
 

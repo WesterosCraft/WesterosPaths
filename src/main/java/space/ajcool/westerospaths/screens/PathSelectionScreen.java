@@ -11,6 +11,9 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import space.ajcool.westerospaths.WesterosPathsClient;
+import space.ajcool.westerospaths.books.ChapterFilter;
+import space.ajcool.westerospaths.books.ChapterFilterWidgets;
+import space.ajcool.westerospaths.books.ChapterSearchBox;
 import space.ajcool.westerospaths.core.data.Journal;
 import space.ajcool.westerospaths.core.data.config.client.ClientConfig;
 import space.ajcool.westerospaths.core.data.config.shared.ChapterData;
@@ -58,6 +61,11 @@ public class PathSelectionScreen extends WesterosPathsScreen {
 
     /** Vertical spacing below the title. */
     private static final int TITLE_SPACING = 20;
+
+    /**
+     * Extra space between the filter row and the path menu, for the menu titles.
+     */
+    private static final int FILTER_SPACING = 12;
 
     /** Multiplier applied to proximity message display speed. */
 
@@ -145,7 +153,15 @@ public class PathSelectionScreen extends WesterosPathsScreen {
         var horizontalHalfCenterGap = COLUMNS_SPACING / 2;
         var uiElementVerticalGap = UI_ELEMENT_HEIGHT + UI_ELEMENT_SPACING;
 
-        this.addRenderableWidget(initializePathSelectionDropDown(center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap, y += uiElementVerticalGap + TITLE_SPACING));
+        int left = center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap;
+        y += uiElementVerticalGap + TITLE_SPACING;
+        this.addRenderableWidget(ChapterFilterWidgets.bookFilter(ChapterFilter.PLAYER, left, y, UI_ELEMENT_WIDTH, UI_ELEMENT_HEIGHT, false, this::rebuildWidgets));
+        this.addRenderableWidget(new ChapterSearchBox(center + horizontalHalfCenterGap, y, UI_ELEMENT_WIDTH - 72, UI_ELEMENT_HEIGHT, UI_ELEMENT_WIDTH - 72 + 100,
+                text -> ChapterFilter.PLAYER.search(WesterosPathsClient.CONFIG.getPaths(), PathData::getVisibleChapters, text),
+                match -> selectPath(match.path(), match.chapter())));
+        this.addRenderableWidget(ChapterFilterWidgets.showButton(ChapterFilter.PLAYER, center + horizontalHalfCenterGap + UI_ELEMENT_WIDTH - 70, y, 70, UI_ELEMENT_HEIGHT, false, this::rebuildWidgets));
+
+        this.addRenderableWidget(initializePathSelectionDropDown(left, y += uiElementVerticalGap + FILTER_SPACING));
         this.initializeChapterSelectionDropDown(center + horizontalHalfCenterGap, y, currentPath, currentChapter);
         this.addRenderableWidget(initializeReturnToChapterStartButton(center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap, y += uiElementVerticalGap));
         this.addRenderableWidget(initializeReturnToPathButton(center + horizontalHalfCenterGap, y));
@@ -160,7 +176,7 @@ public class PathSelectionScreen extends WesterosPathsScreen {
         this.addRenderableWidget(initializeAutoWalkKeybindLabel(center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap, y += uiElementVerticalGap));
         this.addRenderableWidget(initializeAutoWalkKeybindButton(center + horizontalHalfCenterGap, y));
         this.addRenderableWidget(initializeAutoWalkSpeedSlider(center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap, y += uiElementVerticalGap));
-        this.addRenderableWidget(initializeLightRadiusSlider(center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap, y += uiElementVerticalGap));
+        this.addRenderableWidget(initializeLightRadiusSlider(center + horizontalHalfCenterGap, y));
         this.addCheckboxRow(initializeShowTrailWaypointsToggle(center - UI_ELEMENT_WIDTH - horizontalHalfCenterGap, y += uiElementVerticalGap));
 
         if (Weathers.isAvailable() || DaylightCycles.isAvailable()) {
@@ -185,31 +201,15 @@ public class PathSelectionScreen extends WesterosPathsScreen {
                 .setPosition(center, y)
                 .setSize(UI_ELEMENT_WIDTH, UI_ELEMENT_HEIGHT)
                 .setTitle(Component.translatable("westerospaths.client.configuration.screens.select_path_follow"))
-                .setOptions(WesterosPathsClient.CONFIG.getPaths())
+                .setOptions(ChapterFilter.PLAYER.paths(WesterosPathsClient.CONFIG.getPaths(), PathData::getVisibleChapters))
                 .setOptionDisplay(item ->
                 {
                     if (item == null) return Component.literal("No Path");
                     return Component.literal(item.getName()).withStyle(Style.EMPTY.withColor(item.getPrimaryColor().asHex()));
                 })
                 .setSelected(WesterosPathsClient.CONFIG.getSelectedPath())
-                .setOnSelect(path ->
-                {
-                    if (!path.getId().equalsIgnoreCase(selectedPathId)) {
-                        TrailRenderer.clearTrails();
-                    }
-
-                    // Reset last visited node data
-                    WesterosPathsClient.lastVisitedTrailNodeData = null;
-
-                    selectedPathId = path.getId();
-                    ChapterData firstVisibleChapter = path.getFirstVisibleChapter();
-                    selectedChapterId = firstVisibleChapter == null ? "default" : firstVisibleChapter.getId();
-
-                    Paths.setSelectedPath(selectedPathId);
-                    Paths.gotoChapter(selectedChapterId, false);
-
-                    this.rebuildWidgets();
-                })
+                .setOnSelect(path -> selectPath(path, ChapterFilter.PLAYER.chapters(path.getVisibleChapters()).stream()
+                        .findFirst().orElseGet(path::getFirstVisibleChapter)))
 
                 .build();
         pathSelectionDropdown.setTooltip(Tooltip.create(Component.translatable("westerospaths.client.configuration.screens.select_path_follow_tooltip")));
@@ -226,7 +226,7 @@ public class PathSelectionScreen extends WesterosPathsScreen {
      */
     private void initializeChapterSelectionDropDown(int x, int y, PathData currentPath, ChapterData currentChapter) {
 
-        List<ChapterData> chapterData = currentPath != null ? new ArrayList<>(currentPath.getVisibleChapters()) : new ArrayList<>();
+        List<ChapterData> chapterData = currentPath != null ? new ArrayList<>(ChapterFilter.PLAYER.chapters(currentPath.getVisibleChapters())) : new ArrayList<>();
 
         DropdownWidget<ChapterData> dropdown = DropdownWidget.<ChapterData>create()
                 .setPosition(x + 22, y)
@@ -245,6 +245,22 @@ public class PathSelectionScreen extends WesterosPathsScreen {
 
         ChapterStepper.build(this::addRenderableWidget, x, y, UI_ELEMENT_WIDTH,
                 UI_ELEMENT_HEIGHT, dropdown, this::selectChapter);
+    }
+
+    /**
+     * Follows a path from one of its chapters and refreshes the menu.
+     *
+     * @param path    path to follow
+     * @param chapter chapter to follow, or null for the default chapter
+     */
+    private void selectPath(PathData path, ChapterData chapter) {
+        if (!path.getId().equalsIgnoreCase(selectedPathId)) {
+            TrailRenderer.clearTrails();
+        }
+
+        selectedPathId = path.getId();
+        Paths.setSelectedPath(selectedPathId);
+        selectChapter(chapter);
     }
 
     /**
@@ -519,7 +535,7 @@ public class PathSelectionScreen extends WesterosPathsScreen {
 
         AbstractSliderButton sliderWidget = new AbstractSliderButton(
                 center, y,
-                UI_ELEMENT_WIDTH * 2 + COLUMNS_SPACING,
+                UI_ELEMENT_WIDTH,
                 UI_ELEMENT_HEIGHT,
                 Component.literal(Component.translatable("westerospaths.client.configuration.screens.auto_walk_speed").getString()),
                 autoWalkSpeedClamped
@@ -554,7 +570,7 @@ public class PathSelectionScreen extends WesterosPathsScreen {
 
         AbstractSliderButton sliderWidget = new AbstractSliderButton(
                 center, y,
-                UI_ELEMENT_WIDTH * 2 + COLUMNS_SPACING,
+                UI_ELEMENT_WIDTH,
                 UI_ELEMENT_HEIGHT,
                 Component.literal(Component.translatable("westerospaths.client.configuration.screens.light_radius").getString()),
                 initialValue

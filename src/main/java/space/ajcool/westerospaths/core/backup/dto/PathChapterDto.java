@@ -15,6 +15,7 @@ import java.util.List;
  * @param coordinates coordinate chapter start fallback, or null when unset
  * @param dimension   dimension for coordinate chapter start fallback, or null when unset
  * @param nodes       marker nodes belonging to this path chapter
+ * @param book        id of the book the chapter belongs to, missing in backups made before books existed
  */
 public record PathChapterDto(
         @SerializedName("id") String id,
@@ -23,7 +24,8 @@ public record PathChapterDto(
         @SerializedName("warp") String warp,
         @SerializedName("coordinates") PositionData coordinates,
         @SerializedName("dimension") String dimension,
-        @SerializedName("nodes") List<PathNodeDto> nodes
+        @SerializedName("nodes") List<PathNodeDto> nodes,
+        @SerializedName("book") String book
 ) {
 
 }

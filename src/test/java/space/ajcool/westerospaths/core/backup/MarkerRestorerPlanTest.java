@@ -74,7 +74,7 @@ class MarkerRestorerPlanTest {
      * @return path chapter DTO
      */
     private static PathChapterDto chapter(String id, List<PathNodeDto> nodes) {
-        return new PathChapterDto(id, id, 0, "", null, null, nodes);
+        return new PathChapterDto(id, id, 0, "", null, null, nodes, null);
     }
 
     /**

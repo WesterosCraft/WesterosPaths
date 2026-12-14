@@ -12,6 +12,8 @@ import space.ajcool.westerospaths.core.data.ChapterMarkersStatus;
 import space.ajcool.westerospaths.core.data.PathMarkerRemoteDataStatus;
 import space.ajcool.westerospaths.core.data.PathMarkerUpdateStatus;
 import space.ajcool.westerospaths.core.data.TimeSpreadStatus;
+import space.ajcool.westerospaths.books.BookData;
+import space.ajcool.westerospaths.books.BookListPacket;
 import space.ajcool.westerospaths.core.networking.packets.client.*;
 import space.ajcool.westerospaths.core.networking.packets.server.*;
 
@@ -65,6 +67,8 @@ class PacketRoundTripTest {
         assertRoundTrip(new ChapterStartRemovePacket("frodo", "shire", new BlockPos(1, 2, 3)), ChapterStartRemovePacket::read);
         assertRoundTrip(new ChapterStartUpdatePacket("frodo", "shire", new BlockPos(1, 2, 3)), ChapterStartUpdatePacket::read);
         assertRoundTrip(new ChapterUpdatePacket("frodo", "shire", "The Shire", 1, "bag-end"), ChapterUpdatePacket::read);
+        assertRoundTrip(new ChapterUpdatePacket("bran", "got_bran_1", "AGOT: Bran I", 1, "", new BlockPos(1, 2, 3), "minecraft:overworld", "agot"), ChapterUpdatePacket::read);
+        assertRoundTrip(new BookListPacket(BookData.DEFAULTS), BookListPacket::read);
         assertRoundTrip(new MarkerActionTriggerPacket(new BlockPos(-1, 70, 12), "frodo", "shire"), MarkerActionTriggerPacket::read);
         assertRoundTrip(new MarkerBulkClearPacket(List.of(1L, 2L, 3L), "frodo", "shire", true, false), MarkerBulkClearPacket::read);
         assertRoundTrip(new MarkerTimeSpreadPacket(1L, 2L, 5_910_000L, 6_061_000L, "frodo", "shire", false), MarkerTimeSpreadPacket::read);

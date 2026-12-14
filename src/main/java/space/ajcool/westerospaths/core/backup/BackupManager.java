@@ -11,6 +11,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import org.jetbrains.annotations.Nullable;
 import space.ajcool.westerospaths.WesterosPaths;
+import space.ajcool.westerospaths.books.Books;
 import space.ajcool.westerospaths.core.backup.dto.*;
 import space.ajcool.westerospaths.core.backup.progress.ProgressReporter;
 import space.ajcool.westerospaths.core.data.BitPacker;
@@ -520,7 +521,8 @@ public class BackupManager {
                 chapter.getWarp(),
                 chapter.getCoordinates(),
                 chapter.getCoordinates() == null ? null : chapter.getDimension(),
-                nodes
+                nodes,
+                chapter.getBook()
         );
     }
 
@@ -844,11 +846,15 @@ public class BackupManager {
                 ChapterData chapter = new ChapterData(chapterFile.id(), chapterFile.name(), chapterFile.index(), chapterFile.warp());
                 chapter.setCoordinates(chapterFile.coordinates());
                 chapter.setDimension(chapterFile.dimension());
+                chapter.setBook(chapterFile.book());
                 pathData.setChapter(chapter);
             }
 
             serverConfig.addPath(pathData);
         }
+
+        serverConfig.setBooks(WesterosPaths.CONFIG.getBooks());
+        Books.fillMissing(serverConfig);
 
         WesterosPaths.CONFIG_MANAGER.setConfig(serverConfig);
         WesterosPaths.CONFIG = serverConfig;

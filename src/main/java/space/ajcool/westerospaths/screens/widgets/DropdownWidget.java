@@ -168,7 +168,7 @@ public class DropdownWidget<T> extends AbstractWidget {
 
             int baseY = getY() + originalHeight;
 
-        List<T> allItems = allItems();
+            List<T> allItems = allItems();
 
             int totalItems = allItems.size();
             int visibleCount = Math.min(totalItems, maxVisibleOptions);
@@ -218,7 +218,7 @@ public class DropdownWidget<T> extends AbstractWidget {
             String ellipsis = "…";
             int trimmedWidth = Math.max(0, availableWidth - textRenderer.width(ellipsis));
             renderedDisplay = Component.literal(textRenderer.plainSubstrByWidth(display.getString(), trimmedWidth)
-                    + ellipsis);
+                    + ellipsis).withStyle(display.getStyle());
         }
         context.drawString(textRenderer, renderedDisplay, textX, textY, 0xFFFFFFFF);
     }

@@ -21,6 +21,7 @@ import space.ajcool.westerospaths.core.data.config.shared.ChapterData;
  * @param warp         the warp location for "Return to Chapter Start" functionality
  * @param coordinates  explicit chapter-start coordinates, or null to preserve/derive them
  * @param dimension    dimension for explicit chapter-start coordinates, or null when coordinates are absent
+ * @param book         the ID of the book the chapter belongs to, or an empty string for none
  */
 public record ChapterUpdatePacket(
         String pathId,
@@ -29,7 +30,8 @@ public record ChapterUpdatePacket(
         int chapterIndex,
         String warp,
         @Nullable BlockPos coordinates,
-        @Nullable String dimension
+        @Nullable String dimension,
+        String book
 ) implements IPacket {
 
     /**
@@ -51,7 +53,8 @@ public record ChapterUpdatePacket(
     public ChapterUpdatePacket(String pathId, ChapterData chapter) {
         this(pathId, chapter.getId(), chapter.getName(), chapter.getIndex(), chapter.getWarp(),
                 chapter.getCoordinates() == null ? null : chapter.getCoordinates().toBlockPos(),
-                chapter.getCoordinates() == null ? null : chapter.getDimension());
+                chapter.getCoordinates() == null ? null : chapter.getDimension(),
+                chapter.getBook());
     }
 
     /**
@@ -64,7 +67,7 @@ public record ChapterUpdatePacket(
      * @param warp         optional warp name
      */
     public ChapterUpdatePacket(String pathId, String chapterId, String chapterName, int chapterIndex, String warp) {
-        this(pathId, chapterId, chapterName, chapterIndex, warp, null, null);
+        this(pathId, chapterId, chapterName, chapterIndex, warp, null, null, "");
     }
 
     /**
@@ -82,7 +85,8 @@ public record ChapterUpdatePacket(
         final boolean hasCoordinates = buf.readBoolean();
         final BlockPos coordinates = hasCoordinates ? buf.readBlockPos() : null;
         final String dimension = hasCoordinates ? buf.readUtf() : null;
-        return new ChapterUpdatePacket(pathId, chapterId, chapterName, chapterIndex, warp, coordinates, dimension);
+        final String book = buf.readUtf();
+        return new ChapterUpdatePacket(pathId, chapterId, chapterName, chapterIndex, warp, coordinates, dimension, book);
     }
 
     /**
@@ -108,6 +112,7 @@ public record ChapterUpdatePacket(
             buf.writeBlockPos(coordinates);
             buf.writeUtf(dimension == null ? "" : dimension);
         }
+        buf.writeUtf(book);
         return buf;
     }
 }

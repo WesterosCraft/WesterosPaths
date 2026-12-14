@@ -206,7 +206,7 @@
   "westerospaths.client.chapter.configuration.screens.create_chapter": "Create a new chapter",
   "westerospaths.client.chapter.configuration.screens.label.id": "Id",
   "westerospaths.client.chapter.configuration.screens.label.name": "Name",
-  "westerospaths.client.chapter.configuration.screens.label.index": "Index",
+  "westerospaths.client.chapter.configuration.screens.label.index": "Index, book",
   "westerospaths.client.chapter.configuration.screens.index_shift_tooltip": "Later chapters shift automatically when this index is taken.",
   "westerospaths.client.chapter.configuration.screens.label.warp": "Warp",
   "westerospaths.client.chapter.configuration.screens.warp_location": "Warp Location...",
@@ -240,5 +240,16 @@
   "westerospaths.client.chapter.configuration.screens.marker.links.edit": "Marker Links",
   "westerospaths.client.chapter.configuration.screens.marker.links.edit_marker_links": "Edit Marker Links",
   "westerospaths.client.chapter.configuration.screens.marker.links.no_linked_data": "No linked chapters or paths.",
-  "westerospaths.client.chapter.configuration.screens.marker.links.unlink": "Unlink"
+  "westerospaths.client.chapter.configuration.screens.marker.links.unlink": "Unlink",
+  "westerospaths.client.books.search": "Search chapters",
+  "westerospaths.client.books.book": "Book",
+  "westerospaths.client.books.all": "All books",
+  "westerospaths.client.books.all_short": "All",
+  "westerospaths.client.books.none": "No book",
+  "westerospaths.client.books.show.all": "All",
+  "westerospaths.client.books.show.ready": "Ready",
+  "westerospaths.client.books.show.not_ready": "No start",
+  "westerospaths.client.books.show.all_tooltip": "Showing all chapters. Click to show only chapters you can walk.",
+  "westerospaths.client.books.show.ready_tooltip": "Showing only chapters with a start point.",
+  "westerospaths.client.books.show.not_ready_tooltip": "Showing only chapters that still need a start point."
 }

@@ -17,6 +17,9 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.glfw.GLFW;
 import space.ajcool.westerospaths.WesterosPathsClient;
+import space.ajcool.westerospaths.books.ChapterFilter;
+import space.ajcool.westerospaths.books.ChapterFilterWidgets;
+import space.ajcool.westerospaths.books.ChapterSearchBox;
 import space.ajcool.westerospaths.core.Client;
 import space.ajcool.westerospaths.core.data.*;
 import space.ajcool.westerospaths.core.data.config.shared.ChapterData;
@@ -652,11 +655,16 @@ public class MarkerEditScreen extends WesterosPathsScreen {
      * @param y the y coordinate of the dropdown
      */
     private void buildPathSelectionDropdown(int x, int y) {
+        this.addRenderableWidget(ChapterFilterWidgets.bookFilter(ChapterFilter.EDITOR, x, y, 56, CONTROL_HEIGHT, true, this::onFilterChanged));
+        this.addRenderableWidget(new ChapterSearchBox(x + 218, y, 80, CONTROL_HEIGHT, 180,
+                text -> ChapterFilter.EDITOR.search(WesterosPathsClient.CONFIG.getPaths(), PathData::getSortedChapters, text),
+                match -> selectPathAndChapter(match.path(), match.chapter().getId())));
+        this.addRenderableWidget(ChapterFilterWidgets.showButton(ChapterFilter.EDITOR, x + 300, y, 20, CONTROL_HEIGHT, true, this::onFilterChanged));
         this.addRenderableWidget(DropdownWidget.<PathData>create()
-                .setPosition(x, y)
-                .setSize(MAIN_CONTROL_WIDTH, CONTROL_HEIGHT)
+                .setPosition(x + 58, y)
+                .setSize(158, CONTROL_HEIGHT)
                 .setTitle(Component.translatable("westerospaths.client.marker.configuration.screens.edit_path_data"))
-                .setOptions(WesterosPathsClient.CONFIG.getPaths())
+                .setOptions(ChapterFilter.EDITOR.paths(WesterosPathsClient.CONFIG.getPaths(), PathData::getSortedChapters))
                 .setOptionDisplay(item ->
                 {
                     if (item == null)
@@ -669,16 +677,47 @@ public class MarkerEditScreen extends WesterosPathsScreen {
                     return label;
                 })
                 .setSelected(WesterosPathsClient.CONFIG.getPath(selectedPathId))
-                .setOnSelect(path ->
-                {
-                    selectedPathId = path.getId();
-                    selectedChapterId = chapterForSelectedPath(path);
-                    markerList.resetChapter(selectedPathId, selectedChapterId);
-                    syncPathfinderSelection();
-                    this.rebuildWidgets();
-                })
+                .setOnSelect(path -> selectPathAndChapter(path, filteredChapterFor(path)))
                 .build()
         );
+    }
+
+    /**
+     * Edits this marker for another path and chapter.
+     *
+     * @param path      path to edit
+     * @param chapterId chapter to edit
+     */
+    private void selectPathAndChapter(PathData path, String chapterId) {
+        selectedPathId = path.getId();
+        selectedChapterId = chapterId;
+        markerList.resetChapter(selectedPathId, selectedChapterId);
+        syncPathfinderSelection();
+        this.rebuildWidgets();
+    }
+
+    /**
+     * Picks the chapter to open for a path, staying inside the current filter when it can.
+     *
+     * @param path newly selected path
+     * @return chapter id
+     */
+    private String filteredChapterFor(PathData path) {
+        String chapterId = chapterForSelectedPath(path);
+        ChapterData chapter = path.getChapter(chapterId);
+        if (chapter != null && ChapterFilter.EDITOR.matches(chapter)) return chapterId;
+
+        return ChapterFilter.EDITOR.chapters(path.getSortedChapters()).stream()
+                .findFirst().map(ChapterData::getId).orElse(chapterId);
+    }
+
+    /**
+     * Refreshes the menus after a filter change without losing what was typed.
+     */
+    private void onFilterChanged() {
+        commitInputsToFields();
+        reloadFromMarker = false;
+        this.rebuildWidgets();
     }
 
     /**
@@ -764,8 +803,7 @@ public class MarkerEditScreen extends WesterosPathsScreen {
     private void buildChapterSelectionDropdown(int x, int y) {
         PathData selectedPath = WesterosPathsClient.CONFIG.getPath(selectedPathId);
 
-        List<ChapterData> chapters = selectedPath != null ? new ArrayList<>(selectedPath.getChapters()) : new ArrayList<>();
-        chapters.sort(Comparator.comparingInt(ChapterData::getIndex));
+        List<ChapterData> chapters = selectedPath != null ? ChapterFilter.EDITOR.chapters(selectedPath.getSortedChapters()) : new ArrayList<>();
 
         var selection = WesterosPathsClient.CONFIG.getPath(selectedPathId);
         var selectedChapter = selection != null ? selection.getChapter(selectedChapterId) : null;

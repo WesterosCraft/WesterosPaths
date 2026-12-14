@@ -15,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import space.ajcool.westerospaths.api.WesterosPathsApi;
 import space.ajcool.westerospaths.api.WesterosPathsApiEntrypoint;
+import space.ajcool.westerospaths.books.Books;
 import space.ajcool.westerospaths.commands.WesterosPathsCommand;
 import space.ajcool.westerospaths.core.Client;
 import space.ajcool.westerospaths.core.PermissionHelper;
@@ -87,6 +88,7 @@ public class WesterosPaths implements ModInitializer {
         ModParticles.init();
         ModSounds.init();
         PacketRegistry.init();
+        Books.init();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> WesterosPathsCommand.register(dispatcher));
 
         WesterosPathsApiImpl.initialize();

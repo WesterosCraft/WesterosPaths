@@ -16,6 +16,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import org.lwjgl.glfw.GLFW;
+import space.ajcool.westerospaths.books.Books;
 import space.ajcool.westerospaths.core.PermissionHelper;
 import space.ajcool.westerospaths.core.consumers.networking.RespondablePacketHandler;
 import space.ajcool.westerospaths.core.data.LastVisitedTrailNodeData;
@@ -91,6 +92,7 @@ public class WesterosPathsClient implements ClientModInitializer {
         ClientLevel.MARKER_PARTICLE_ITEMS = Set.copyOf(markerSet);
 
         ModParticles.initClient();
+        Books.initClient();
         registerPathfinderColorProvider();
         AUTO_WALK_KEY = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.westerospaths.auto_walk",
