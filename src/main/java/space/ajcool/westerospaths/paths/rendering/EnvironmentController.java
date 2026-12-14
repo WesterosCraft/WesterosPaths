@@ -63,6 +63,11 @@ public final class EnvironmentController {
     private static final Map<BlockPos, WeatherActivation> weatherActivations = new HashMap<>();
 
     /**
+     * Weather set by the trail being followed.
+     */
+    private static final TrailWeather trailWeather = new TrailWeather(Weathers::setClientWeather, Weathers::resetClientWeather);
+
+    /**
      * Time-capable trail nodes collected during the current world tick.
      */
     private static final Map<BlockPos, TimeNode> timeNodes = new HashMap<>();
@@ -177,7 +182,7 @@ public final class EnvironmentController {
             return;
         }
 
-        Weathers.setClientWeather(weather);
+        trailWeather.set(weather);
         weatherActivations.put(markerPos.immutable(), new WeatherActivation(
                 pathId,
                 data.getChapterId(),
@@ -238,8 +243,11 @@ public final class EnvironmentController {
         pruneWeatherActivations(playerPos);
 
         try {
+            trailWeather.update(!weatherActivations.isEmpty()
+                    || influenceDistanceSquared(playerPos) <= Mth.square(INFLUENCE_RANGE), playerPos);
+
             if (!WesterosPathsClient.CONFIG.useDynamicEnvironment() || !DaylightCycles.isAvailable()) {
-                releaseControl();
+                releaseTimeControl();
                 return;
             }
 
@@ -280,9 +288,20 @@ public final class EnvironmentController {
     }
 
     /**
-     * Releases client time control and restores the user's daylight-cycle settings.
+     * Gives time and weather back while the player is not following the trail.
      */
     public static void releaseControl() {
+        LocalPlayer player = Client.player();
+        weatherActivations.clear();
+        if (player == null) trailWeather.end();
+        else trailWeather.pause(player.position());
+        releaseTimeControl();
+    }
+
+    /**
+     * Releases client time control and restores the user's daylight-cycle settings.
+     */
+    private static void releaseTimeControl() {
         if (!controlActive) {
             clearTimeControlState();
             return;
@@ -298,9 +317,9 @@ public final class EnvironmentController {
     public static void reset() {
         weatherActivations.clear();
         timeNodes.clear();
-        releaseControl();
+        trailWeather.end();
+        releaseTimeControl();
         currentWorldKey = null;
-        Weathers.resetClientWeather();
     }
 
     /**
@@ -310,13 +329,13 @@ public final class EnvironmentController {
      */
     private static void selectTimeSource(Vec3 playerPos) {
         if (timeNodes.isEmpty()) {
-            releaseControl();
+            releaseTimeControl();
             return;
         }
 
         double trailDistanceSquared = influenceDistanceSquared(playerPos);
         if (trailDistanceSquared > Mth.square(INFLUENCE_RANGE)) {
-            releaseControl();
+            releaseTimeControl();
             return;
         }
 
